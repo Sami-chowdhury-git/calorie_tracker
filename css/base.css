@@ -29,9 +29,9 @@
   --carbs-ink: #355E3E;
   --carbs-soft: rgba(111, 143, 114, 0.14);
 
-  --fat: #3B6B8C;
-  --fat-ink: #29506B;
-  --fat-soft: rgba(59, 107, 140, 0.13);
+  --fat: #8B5A2B;
+  --fat-ink: #6E441E;
+  --fat-soft: rgba(139, 90, 43, 0.13);
 
   /* Status Mapping (Calm, Zero Alarm Red) */
   --status-ok: var(--carbs);
