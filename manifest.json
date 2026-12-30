@@ -1,0 +1,18 @@
+{
+  "name": "MacroLens - Calorie, Macro & Hydration Tracker",
+  "short_name": "MacroLens",
+  "description": "Track meals, macros, and water with AI food photo scanning, barcode lookup, and progress analytics.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F3EEE3",
+  "theme_color": "#F3EEE3",
+  "icons": [
+    {
+      "src": "/assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

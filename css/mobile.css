@@ -1,14 +1,178 @@
 /* ==========================================================================
-   MacroLens — Mobile & Small Viewport Refinements (360px - 640px)
+   MacroLens — Cross-Device Optimization (iPhone, Android Phones & iPad)
+   Safe-Area Insets, Touch Ergonomics, Virtual Keyboard, Tablet 2-Col Grid
    ========================================================================== */
 
-@media (max-width: 640px) {
-  input, select, textarea {
-    font-size: 16px !important;
+/* ---------- 1. Safe-Area Insets (iPhone Notch / Dynamic Island / Android Bars) ---------- */
+
+.app-header {
+  padding-top: env(safe-area-inset-top);
+  height: calc(var(--header-h) + env(safe-area-inset-top));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+
+.landing-header {
+  padding-top: env(safe-area-inset-top);
+}
+
+.landing-header-inner {
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
+}
+
+.view-content {
+  padding-top: calc(var(--header-h) + env(safe-area-inset-top) + 20px);
+}
+
+.bottom-nav {
+  padding-left: max(8px, env(safe-area-inset-left));
+  padding-right: max(8px, env(safe-area-inset-right));
+  padding-bottom: calc(6px + env(safe-area-inset-bottom));
+}
+
+.onboarding-container {
+  padding-top: max(28px, calc(16px + env(safe-area-inset-top)));
+  padding-bottom: max(40px, calc(24px + env(safe-area-inset-bottom)));
+}
+
+.legal-page-wrap {
+  padding-top: max(32px, calc(16px + env(safe-area-inset-top)));
+  padding-bottom: max(64px, calc(32px + env(safe-area-inset-bottom)));
+}
+
+.toast-container {
+  top: calc(16px + env(safe-area-inset-top));
+}
+
+/* ---------- 2. Virtual Keyboard & Dynamic Viewport Handling (iOS / Android) ---------- */
+
+.coach-shell {
+  margin-top: calc(var(--header-h) + env(safe-area-inset-top));
+  height: calc(var(--vv-height, 100dvh) - var(--header-h) - env(safe-area-inset-top) - 62px - env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .coach-shell {
+    height: calc(100dvh - var(--header-h) - env(safe-area-inset-top));
+  }
+}
+
+/* Hide bottom tab bar while typing with mobile software keyboard so inputs stay unobstructed */
+@media (max-width: 1023px) {
+  body.keyboard-open .bottom-nav {
+    display: none;
+  }
+
+  body.keyboard-open .coach-shell {
+    height: calc(var(--vv-height, 100dvh) - var(--header-h) - env(safe-area-inset-top));
+  }
+
+  body.keyboard-open .modal {
+    max-height: calc(var(--vv-height, 92dvh) - 12px);
+  }
+}
+
+/* ---------- 3. Touch-First Coarse Pointer Ergonomics (iOS & Android) ---------- */
+
+@media (pointer: coarse) {
+  /* Larger thumb on ruler sliders for easy dragging */
+  .ob-ruler-slider::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+  }
+
+  .ob-ruler-slider::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+  }
+
+  .qty-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .search-chip {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+
+  .period-btn {
+    min-height: 42px;
+  }
+
+  .modal-body,
+  .coach-chat,
+  .food-search-results {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+}
+
+/* ---------- 4. iPad & Tablet Layout Optimization (768px - 1023px Portrait) ---------- */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .app-header {
+    padding-left: max(28px, env(safe-area-inset-left));
+    padding-right: max(28px, env(safe-area-inset-right));
   }
 
   .view-content {
-    padding: calc(var(--header-h) + 16px) 14px calc(92px + env(safe-area-inset-bottom));
+    padding: calc(var(--header-h) + env(safe-area-inset-top) + 28px) 28px calc(104px + env(safe-area-inset-bottom));
+  }
+
+  /* Use iPad width cleanly with a balanced 2-column dashboard grid */
+  .dash-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .dash-grid > .dash-hero-card {
+    grid-column: 1 / -1;
+  }
+
+  /* Pair Analytics charts side-by-side on iPad Air/Pro portrait */
+  .analytics-charts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .badges-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  /* Keep bottom tab bar centered and ergonomic on wide tablet screens */
+  .bottom-nav {
+    padding-left: max(48px, calc((100vw - 640px) / 2));
+    padding-right: max(48px, calc((100vw - 640px) / 2));
+    gap: 8px;
+  }
+
+  .modal {
+    max-width: 600px;
+  }
+}
+
+/* ---------- 5. Prevent iOS Safari Auto-Zoom on Inputs (Phones & iPad Mini) ---------- */
+
+@media (max-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* ---------- 6. Phones (iPhone & Android: <= 640px) ---------- */
+
+@media (max-width: 640px) {
+  .view-content {
+    padding: calc(var(--header-h) + env(safe-area-inset-top) + 16px)
+             max(14px, env(safe-area-inset-right))
+             calc(92px + env(safe-area-inset-bottom))
+             max(14px, env(safe-area-inset-left));
   }
 
   .surface-card,
@@ -20,7 +184,7 @@
   }
 
   .toast-container {
-    top: calc(var(--header-h) + 8px);
+    top: calc(var(--header-h) + env(safe-area-inset-top) + 8px);
     left: 12px;
     right: 12px;
   }
@@ -50,6 +214,13 @@
     padding-right: 16px;
   }
 
+  /* 5-tab Meal Logger bar stays crisp on single line on narrow phones */
+  .tab-bar.tab-bar-5 .tab-btn {
+    font-size: 0.74rem;
+    padding: 8px 2px;
+    white-space: nowrap;
+  }
+
   .export-inline-controls {
     width: 100%;
   }
@@ -61,18 +232,60 @@
   .export-inline-controls .btn {
     flex: 1;
   }
+
+  /* Diary header & action buttons never overflow on narrow screens */
+  .diary-header {
+    gap: 8px;
+  }
+
+  .diary-date-heading {
+    font-size: 1.12rem;
+  }
+
+  /* Search results wrap cleanly without horizontal clipping */
+  .search-result-row {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .search-result-name {
+    font-size: 0.85rem;
+    white-space: normal;
+    line-height: 1.3;
+  }
 }
+
+/* ---------- 7. Compact Phones (iPhone SE, Galaxy S Mini, 360px - 390px) ---------- */
 
 @media (max-width: 390px) {
   .view-content {
-    padding-left: 12px;
-    padding-right: 12px;
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
   }
 
   .hero-ring-wrap,
   .hero-ring-svg {
-    width: 196px;
-    height: 196px;
+    width: 192px;
+    height: 192px;
+  }
+
+  .meal-type-selector {
+    gap: 6px;
+  }
+
+  .meal-type-btn {
+    font-size: 0.74rem;
+    padding: 8px 4px;
+  }
+
+  .tab-bar.tab-bar-5 .tab-btn {
+    font-size: 0.69rem;
+    padding: 8px 1px;
+  }
+
+  .week-day-chip {
+    min-height: 52px;
+    padding: 5px 2px;
   }
 
   .ob-macro-cards {
@@ -82,5 +295,29 @@
   .badges-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+
+  .nav-item {
+    font-size: 0.68rem;
+    padding: 6px 2px;
+  }
+}
+
+/* ---------- 8. Landscape Phones (Short Viewport Height) ---------- */
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .modal {
+    max-height: 96dvh;
+  }
+
+  .modal-header {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .hero-ring-wrap,
+  .hero-ring-svg {
+    width: 176px;
+    height: 176px;
   }
 }

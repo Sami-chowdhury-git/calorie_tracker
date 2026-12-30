@@ -22,6 +22,7 @@
       this.bindLegalPages();
       this.bindGlobalEvents();
       this.initTheme();
+      this.initMobileViewport();
 
       Auth.onAuthStateChanged((user) => this.onAuthChanged(user));
       await Auth.initSession();
@@ -308,6 +309,8 @@
         localStorage.setItem('caltrack_theme', theme);
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', theme === 'dark' ? '#111111' : '#F3EEE3');
+        const iosStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (iosStatus) iosStatus.setAttribute('content', theme === 'dark' ? 'black-translucent' : 'default');
         this.updateThemeIcon(theme);
         if (this.currentView === 'analytics' && window.Analytics) {
           window.Analytics.refresh();
@@ -329,6 +332,31 @@
 
       document.getElementById('theme-toggle-btn')?.addEventListener('click', handleToggle);
       document.getElementById('landing-theme-toggle-btn')?.addEventListener('click', handleToggle);
+    },
+
+    initMobileViewport() {
+      const root = document.documentElement;
+      const vv = window.visualViewport;
+      if (!vv) return;
+
+      const updateViewport = () => {
+        root.style.setProperty('--vv-height', `${Math.round(vv.height)}px`);
+        const active = document.activeElement;
+        const isInputFocused = active && (
+          active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.tagName === 'SELECT'
+        );
+        const keyboardOpen = Boolean(isInputFocused && vv.height < window.innerHeight * 0.78);
+        document.body.classList.toggle('keyboard-open', keyboardOpen);
+      };
+
+      vv.addEventListener('resize', updateViewport);
+      document.addEventListener('focusin', updateViewport);
+      document.addEventListener('focusout', () => {
+        setTimeout(updateViewport, 80);
+      });
+      updateViewport();
     },
 
     updateThemeIcon(theme) {
