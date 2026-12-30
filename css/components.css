@@ -842,17 +842,12 @@
     max-width: 1120px;
     padding: 20px 36px 40px;
   }
-
-  .fab {
-    bottom: 28px;
-    right: 32px;
-  }
 }
 
 .app-footer {
   max-width: 760px;
   margin: 0 auto;
-  padding: 16px 86px calc(92px + env(safe-area-inset-bottom)) 28px;
+  padding: 16px 28px calc(92px + env(safe-area-inset-bottom)) 28px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -882,47 +877,6 @@
 
 .legal-inline-btn:hover {
   color: var(--ink);
-}
-
-.fab {
-  position: fixed;
-  bottom: calc(82px + env(safe-area-inset-bottom));
-  right: max(20px, calc((100% - 760px) / 2 - 12px));
-  z-index: 50;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--rule);
-  background: var(--accent);
-  color: var(--on-accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow-float);
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background-color var(--dur-ui) var(--ease), transform var(--dur-ui) var(--ease), outline-color var(--dur-ui) var(--ease);
-}
-
-.fab svg,
-.fab i {
-  width: 24px;
-  height: 24px;
-  transition: transform 200ms var(--ease);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .fab:hover {
-    outline: 1px solid var(--on-accent);
-    outline-offset: -4px;
-  }
-  .fab:hover svg {
-    transform: rotate(90deg);
-  }
-}
-
-.fab:active {
-  transform: translateY(1px);
 }
 
 /* ---------- Empty State & Auth ---------- */
