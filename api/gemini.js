@@ -8,6 +8,41 @@ const MAX_TEXT_CHARS = 30000;
 const MAX_TURNS = 24;
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
 
+const DEFAULT_MODELS = [
+  'gemini-3.8-flash',
+  'gemini-3.6-flash',
+  'gemini-3-flash-preview',
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite'
+];
+
+const MODEL_NOT_FOUND_TTL_MS = 10 * 60 * 1000;
+const skippedModels = new Map();
+
+function getModelChain() {
+  const customPrimary = (process.env.GEMINI_MODEL || '').trim();
+  const customFallbacks = (process.env.GEMINI_FALLBACK_MODELS || '')
+    .split(',')
+    .map(m => m.trim())
+    .filter(Boolean);
+
+  const ordered = [
+    ...(customPrimary ? [customPrimary] : []),
+    ...customFallbacks,
+    ...DEFAULT_MODELS
+  ];
+
+  const seen = new Set();
+  const now = Date.now();
+  return ordered.filter(m => {
+    if (!m || seen.has(m)) return false;
+    seen.add(m);
+    const skipUntil = skippedModels.get(m);
+    if (skipUntil && skipUntil > now) return false;
+    return true;
+  });
+}
+
 function validateGeminiPayload(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return 'Request body must be a JSON object';
@@ -115,36 +150,69 @@ module.exports = async function handler(req, res) {
     }
   };
 
-  const model = 'gemini-2.5-flash';
+  const models = getModelChain();
+  let lastStatus = 502;
+  let lastError = 'Failed to reach Gemini API';
+  let lastDetails = '';
 
-  for (let i = 0; i < keys.length; i++) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${keys[i]}`;
+  for (let mIdx = 0; mIdx < models.length; mIdx++) {
+    const model = models[mIdx];
+    const hasMoreModels = mIdx < models.length - 1;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
-    try {
-      const geminiRes = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(sanitizedBody),
-        signal: AbortSignal.timeout(25000)
-      });
+    for (let i = 0; i < keys.length; i++) {
+      const hasMoreKeys = i < keys.length - 1;
 
-      if (geminiRes.ok) {
-        const data = await geminiRes.json();
-        return res.status(200).json(data);
+      try {
+        const geminiRes = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': keys[i]
+          },
+          body: JSON.stringify(sanitizedBody),
+          signal: AbortSignal.timeout(25000)
+        });
+
+        if (geminiRes.ok) {
+          const data = await geminiRes.json();
+          res.setHeader('X-Gemini-Model', model);
+          return res.status(200).json(data);
+        }
+
+        const status = geminiRes.status;
+        const errBody = await geminiRes.text();
+        lastStatus = status;
+        lastError = `Gemini API error (${status})`;
+        lastDetails = errBody;
+
+        if (status === 404) {
+          skippedModels.set(model, Date.now() + MODEL_NOT_FOUND_TTL_MS);
+          console.warn(`Model ${model} unavailable (404), trying fallback…`);
+          break;
+        }
+
+        if (status === 429 || status === 503) {
+          if (hasMoreKeys) {
+            console.warn(`Model ${model} key ${i + 1} rate limited (${status}), rotating key…`);
+            continue;
+          }
+          if (hasMoreModels) {
+            console.warn(`Model ${model} rate limited (${status}) across keys, falling back…`);
+            break;
+          }
+        }
+
+        return res.status(status).json({ error: lastError, details: lastDetails });
+      } catch (fetchErr) {
+        lastStatus = 502;
+        lastError = 'Failed to reach Gemini API';
+        lastDetails = fetchErr.message;
+        if (hasMoreKeys) continue;
+        if (hasMoreModels) break;
       }
-
-      const status = geminiRes.status;
-
-      if ((status === 429 || status === 503) && i < keys.length - 1) {
-        console.warn(`Key ${i + 1} rate limited (${status}), rotating…`);
-        continue;
-      }
-
-      const errBody = await geminiRes.text();
-      return res.status(status).json({ error: `Gemini API error (${status})`, details: errBody });
-    } catch (fetchErr) {
-      if (i < keys.length - 1) continue;
-      return res.status(502).json({ error: 'Failed to reach Gemini API', details: fetchErr.message });
     }
   }
+
+  return res.status(lastStatus).json({ error: lastError, details: lastDetails });
 };
