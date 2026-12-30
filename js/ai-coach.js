@@ -200,28 +200,21 @@ window.AICoach = (() => {
     const svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 28 28');
     svg.setAttribute('fill', 'none');
-    const rect = document.createElementNS(ns, 'rect');
-    rect.setAttribute('x', '2');
-    rect.setAttribute('y', '2');
-    rect.setAttribute('width', '24');
-    rect.setAttribute('height', '24');
-    rect.setAttribute('rx', '6');
-    rect.setAttribute('stroke', 'currentColor');
-    rect.setAttribute('stroke-width', '1.75');
-    const c1 = document.createElementNS(ns, 'circle');
-    c1.setAttribute('cx', '14');
-    c1.setAttribute('cy', '14');
-    c1.setAttribute('r', '6.5');
-    c1.setAttribute('stroke', 'currentColor');
-    c1.setAttribute('stroke-width', '1.75');
-    const c2 = document.createElementNS(ns, 'circle');
-    c2.setAttribute('cx', '14');
-    c2.setAttribute('cy', '14');
-    c2.setAttribute('r', '2.5');
-    c2.setAttribute('fill', 'var(--accent)');
-    svg.appendChild(rect);
-    svg.appendChild(c1);
-    svg.appendChild(c2);
+    const arcs = [
+      ['M15.5 3.6A10.5 10.5 0 0 1 22.9 19.6', 'var(--protein)', '2.6'],
+      ['M19.9 22.7A10.5 10.5 0 0 1 3.7 16.2', 'var(--carbs)', '2.6'],
+      ['M3.8 11.5A10.5 10.5 0 0 1 11.8 3.7', 'var(--fat)', '2.6'],
+      ['M9.4 17.6V10.6L14 15.1L18.6 10.6V17.6', 'currentColor', '2.1']
+    ];
+    arcs.forEach(([d, stroke, sw]) => {
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', d);
+      p.setAttribute('stroke', stroke);
+      p.setAttribute('stroke-width', sw);
+      p.setAttribute('stroke-linecap', 'round');
+      p.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(p);
+    });
     wrap.appendChild(svg);
     return wrap;
   }
