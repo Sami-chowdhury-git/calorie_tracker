@@ -72,6 +72,7 @@ window.MealLogger = {
   init() {
     document.addEventListener('open-meal-log', (e) => {
       this._explicitMealType = e.detail?.mealType || null;
+      this._initialTab = e.detail?.tab || null;
       this.targetDate = e.detail?.date || Utils.todayStr();
       this.open();
     });
@@ -125,6 +126,11 @@ window.MealLogger = {
     if (!this.targetDate) this.targetDate = Utils.todayStr();
     document.getElementById('meal-log-modal').classList.remove('hidden');
     this.resetTabs();
+    if (this._initialTab) {
+      const tabBtn = document.querySelector(`#meal-log-tabs .tab-btn[data-tab="${this._initialTab}"]`);
+      if (tabBtn) tabBtn.click();
+      this._initialTab = null;
+    }
     const selectorEl = document.querySelector('.meal-type-selector');
     if (this._explicitMealType) {
       this.selectedMealType = this._explicitMealType;

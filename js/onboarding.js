@@ -19,6 +19,7 @@ window.Onboarding = {
       const isFt = e.target.value === 'ft';
       this.data.heightUnit = e.target.value;
       document.getElementById('ob-height-inches-group').classList.toggle('hidden', !isFt);
+      document.getElementById('ob-height-ruler-wrap')?.classList.toggle('hidden', isFt);
       const hInput = document.getElementById('ob-height');
       hInput.min = isFt ? 1 : 50;
       hInput.max = isFt ? 7 : 250;
@@ -29,6 +30,7 @@ window.Onboarding = {
       const newUnit = e.target.value;
       const oldUnit = this.data.weightUnit;
       const wInput = document.getElementById('ob-weight');
+      const wRuler = document.getElementById('ob-weight-ruler');
       const currentVal = parseFloat(wInput.value);
       if (newUnit !== oldUnit && Number.isFinite(currentVal) && currentVal > 0 && window.Nutrition) {
         wInput.value = newUnit === 'lbs'
@@ -39,7 +41,32 @@ window.Onboarding = {
       wInput.min = newUnit === 'lbs' ? 44 : 20;
       wInput.max = newUnit === 'lbs' ? 660 : 300;
       wInput.placeholder = newUnit === 'lbs' ? '154' : '70';
+      if (wRuler) {
+        wRuler.min = newUnit === 'lbs' ? 80 : 35;
+        wRuler.max = newUnit === 'lbs' ? 350 : 160;
+        if (wInput.value) wRuler.value = wInput.value;
+      }
     });
+
+    const wInputEl = document.getElementById('ob-weight');
+    const wRulerEl = document.getElementById('ob-weight-ruler');
+    if (wInputEl && wRulerEl) {
+      wRulerEl.addEventListener('input', () => { wInputEl.value = wRulerEl.value; });
+      wInputEl.addEventListener('input', () => {
+        const v = parseFloat(wInputEl.value);
+        if (Number.isFinite(v)) wRulerEl.value = v;
+      });
+    }
+
+    const hInputEl = document.getElementById('ob-height');
+    const hRulerEl = document.getElementById('ob-height-ruler');
+    if (hInputEl && hRulerEl) {
+      hRulerEl.addEventListener('input', () => { hInputEl.value = hRulerEl.value; });
+      hInputEl.addEventListener('input', () => {
+        const v = parseFloat(hInputEl.value);
+        if (Number.isFinite(v)) hRulerEl.value = v;
+      });
+    }
 
     document.querySelectorAll('.ob-selection-card[data-level]').forEach(card => {
       card.addEventListener('click', () => {
@@ -166,10 +193,26 @@ window.Onboarding = {
   showResults() {
     this.collectData(this.currentStep);
     const r = this.calculateTDEE();
-    Utils.animateNumber(document.getElementById('ob-tdee-value'), r.tdee, 280);
-    Utils.animateNumber(document.getElementById('ob-protein-value'), r.protein, 240);
-    Utils.animateNumber(document.getElementById('ob-carbs-value'), r.carbs, 240);
-    Utils.animateNumber(document.getElementById('ob-fat-value'), r.fat, 240);
+    const statusEl = document.getElementById('ob-plan-status');
+    if (statusEl) {
+      statusEl.textContent = 'Building your custom macro plan...';
+      setTimeout(() => {
+        statusEl.textContent = 'Personalized daily plan ready';
+      }, 360);
+    }
+    const ringEl = document.getElementById('ob-result-ring-fill');
+    if (ringEl) {
+      ringEl.style.strokeDashoffset = '490';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          ringEl.style.strokeDashoffset = '98';
+        });
+      });
+    }
+    Utils.animateNumber(document.getElementById('ob-tdee-value'), r.tdee, 400);
+    Utils.animateNumber(document.getElementById('ob-protein-value'), r.protein, 400);
+    Utils.animateNumber(document.getElementById('ob-carbs-value'), r.carbs, 400);
+    Utils.animateNumber(document.getElementById('ob-fat-value'), r.fat, 400);
   },
 
   finish() {

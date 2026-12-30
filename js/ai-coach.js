@@ -192,6 +192,40 @@ window.AICoach = (() => {
     });
   }
 
+  function createBrandAvatar(className) {
+    const wrap = document.createElement('div');
+    wrap.className = className;
+    wrap.setAttribute('aria-hidden', 'true');
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 28 28');
+    svg.setAttribute('fill', 'none');
+    const rect = document.createElementNS(ns, 'rect');
+    rect.setAttribute('x', '2');
+    rect.setAttribute('y', '2');
+    rect.setAttribute('width', '24');
+    rect.setAttribute('height', '24');
+    rect.setAttribute('rx', '6');
+    rect.setAttribute('stroke', 'currentColor');
+    rect.setAttribute('stroke-width', '1.75');
+    const c1 = document.createElementNS(ns, 'circle');
+    c1.setAttribute('cx', '14');
+    c1.setAttribute('cy', '14');
+    c1.setAttribute('r', '6.5');
+    c1.setAttribute('stroke', 'currentColor');
+    c1.setAttribute('stroke-width', '1.75');
+    const c2 = document.createElementNS(ns, 'circle');
+    c2.setAttribute('cx', '14');
+    c2.setAttribute('cy', '14');
+    c2.setAttribute('r', '2.5');
+    c2.setAttribute('fill', 'var(--accent)');
+    svg.appendChild(rect);
+    svg.appendChild(c1);
+    svg.appendChild(c2);
+    wrap.appendChild(svg);
+    return wrap;
+  }
+
   function renderChat() {
     const chatEl = document.getElementById('coach-chat');
     if (!chatEl) return;
@@ -201,6 +235,8 @@ window.AICoach = (() => {
     if (!conv || conv.messages.length === 0) {
       const welcome = document.createElement('div');
       welcome.className = 'coach-welcome';
+
+      const mark = createBrandAvatar('coach-welcome-mark');
 
       const h3 = document.createElement('h3');
       h3.textContent = 'MacroLens AI Coach';
@@ -232,6 +268,7 @@ window.AICoach = (() => {
         chipsDiv.appendChild(chip);
       });
 
+      welcome.appendChild(mark);
       welcome.appendChild(h3);
       welcome.appendChild(p);
       welcome.appendChild(chipsDiv);
@@ -254,6 +291,7 @@ window.AICoach = (() => {
     bubble.className = `chat-message ${role}`;
 
     if (role === 'ai') {
+      bubble.appendChild(createBrandAvatar('coach-ai-avatar'));
       const msgText = document.createElement('div');
       msgText.className = 'msg-text';
       msgText.innerHTML = formatCoachResponse(text);

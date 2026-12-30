@@ -10,13 +10,12 @@ window.Analytics = {
     return {
       isDark,
       ink: val('--ink', isDark ? '#F3EEE3' : '#111111'),
-      muted: val('--ink-muted', isDark ? '#A8A296' : '#4B4740'),
+      muted: val('--ink-muted', isDark ? '#A8A296' : '#5C564E'),
       accent: val('--accent', '#D9541E'),
       accentSoft: val('--accent-soft', 'rgba(217, 84, 30, 0.14)'),
       surface: val('--surface', isDark ? '#1B1B1B' : '#FFFFFF'),
       bg: val('--bg', isDark ? '#111111' : '#F3EEE3'),
-      ruleHairline: val('--rule-hairline', isDark ? 'rgba(243, 238, 227, 0.18)' : 'rgba(17, 17, 17, 0.18)'),
-      rule: val('--rule', isDark ? '#F3EEE3' : '#111111')
+      hairline: val('--hairline', isDark ? 'rgba(243, 238, 227, 0.10)' : 'rgba(17, 17, 17, 0.09)')
     };
   },
 
@@ -56,6 +55,7 @@ window.Analytics = {
       document.getElementById('weight-input').value = '';
 
       this.renderWeightChart();
+      this.renderSummaryStats();
       Utils.showToast(`Weight logged (${rawVal} ${unit})`, 'success');
       document.dispatchEvent(new CustomEvent('check-achievements'));
     });
@@ -85,7 +85,26 @@ window.Analytics = {
       if (exportModal) exportModal.classList.add('hidden');
     });
 
+    document.getElementById('inline-export-csv-btn')?.addEventListener('click', () => {
+      const range = document.getElementById('inline-export-range')?.value || 7;
+      if (window.Report) window.Report.exportCSV(range);
+    });
+
+    document.getElementById('inline-export-pdf-btn')?.addEventListener('click', () => {
+      const range = document.getElementById('inline-export-range')?.value || 7;
+      if (window.Report) window.Report.exportPDF(range);
+    });
+
     document.addEventListener('meal-logged', () => this.refresh());
+
+    // Observe data-theme changes so charts re-theme automatically
+    const observer = new MutationObserver(() => {
+      if (document.getElementById('analytics-view')?.classList.contains('active')) {
+        this.renderCalorieChart();
+        this.renderWeightChart();
+      }
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   },
 
   refresh() {
@@ -110,6 +129,7 @@ window.Analytics = {
     if (!profile) return;
 
     const p = this._getThemePalette();
+    const fontFamily = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
     const labels = [], consumed = [], targets = [];
     for (let i = 6; i >= 0; i--) {
       const d = Utils.addDays(Utils.todayStr(), -i);
@@ -131,17 +151,18 @@ window.Analytics = {
             data: consumed,
             backgroundColor: p.accent,
             borderWidth: 0,
-            borderRadius: 2,
+            borderRadius: 8,
+            borderSkipped: false,
             barPercentage: 0.56,
             order: 2
           },
           {
             type: 'line',
-            label: 'Daily Target',
+            label: 'Daily target',
             data: targets,
             borderColor: p.ink,
-            borderDash: [5, 5],
-            borderWidth: 1.5,
+            borderDash: [6, 5],
+            borderWidth: 1.75,
             pointRadius: 0,
             pointHoverRadius: 0,
             fill: false,
@@ -153,24 +174,21 @@ window.Analytics = {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 280, easing: 'easeOutQuart' },
+        animation: { duration: 360, easing: 'easeOutQuart' },
         plugins: {
           legend: {
             labels: {
               color: p.ink,
-              font: { family: 'Archivo', size: 11, weight: '600' },
-              boxWidth: 14,
-              padding: 16,
-              usePointStyle: false
+              font: { family: fontFamily, size: 12, weight: '600' },
+              boxWidth: 12,
+              padding: 16
             }
           },
           tooltip: {
             backgroundColor: p.ink,
             titleColor: p.bg,
             bodyColor: p.bg,
-            borderColor: p.accent,
-            borderWidth: 1,
-            cornerRadius: 4,
+            cornerRadius: 10,
             padding: 10
           },
           datalabels: false
@@ -179,12 +197,12 @@ window.Analytics = {
           x: {
             grid: { display: false },
             border: { display: false },
-            ticks: { color: p.muted, font: { family: 'Archivo', size: 11, weight: '600' } }
+            ticks: { color: p.muted, font: { family: fontFamily, size: 11, weight: '600' } }
           },
           y: {
-            grid: { color: p.ruleHairline },
+            grid: { color: p.hairline },
             border: { display: false },
-            ticks: { color: p.muted, font: { family: 'Archivo', size: 11, weight: '600' } },
+            ticks: { color: p.muted, font: { family: fontFamily, size: 11, weight: '600' } },
             beginAtZero: true
           }
         }
@@ -204,6 +222,7 @@ window.Analytics = {
     const cutoff = Utils.addDays(Utils.todayStr(), -this.weightPeriod);
     const filtered = log.filter(e => e.date >= cutoff).sort((a, b) => a.date.localeCompare(b.date));
     const p = this._getThemePalette();
+    const fontFamily = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
 
     if (this.weightChart) {
       this.weightChart.destroy();
@@ -212,7 +231,7 @@ window.Analytics = {
 
     if (filtered.length === 0) {
       if (emptyEl) emptyEl.classList.remove('hidden');
-      if (chartSubtitle) chartSubtitle.textContent = 'Log your weight to see a trend';
+      if (chartSubtitle) chartSubtitle.textContent = 'Log your weight below to see a trend';
       return;
     }
 
@@ -229,7 +248,7 @@ window.Analytics = {
       if (filtered.length >= 2) {
         const change = (weights[weights.length - 1] - weights[0]).toFixed(1);
         const changeText = change > 0 ? `+${change}` : change;
-        chartSubtitle.textContent = `Current: ${weights[weights.length - 1]} ${unit} | Change: ${changeText} ${unit} in ${this.weightPeriod}D`;
+        chartSubtitle.textContent = `Latest: ${weights[weights.length - 1]} ${unit} (${changeText} ${unit} over ${this.weightPeriod}D)`;
       } else {
         chartSubtitle.textContent = `Latest: ${weights[0]} ${unit}`;
       }
@@ -242,31 +261,29 @@ window.Analytics = {
         datasets: [{
           label: `Weight (${unit})`,
           data: weights,
-          borderColor: p.accent,
-          backgroundColor: p.accentSoft,
-          borderWidth: 2,
+          borderColor: p.ink,
+          backgroundColor: p.surface,
+          borderWidth: 2.25,
           fill: false,
-          tension: 0.2,
-          pointBackgroundColor: p.accent,
-          pointBorderColor: p.rule,
-          pointBorderWidth: 1.5,
-          pointRadius: 4,
-          pointHoverRadius: 6
+          tension: 0.35,
+          pointBackgroundColor: p.surface,
+          pointBorderColor: p.ink,
+          pointBorderWidth: 2.25,
+          pointRadius: 5,
+          pointHoverRadius: 7
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 280, easing: 'easeOutQuart' },
+        animation: { duration: 360, easing: 'easeOutQuart' },
         plugins: {
           legend: { display: false },
           tooltip: {
             backgroundColor: p.ink,
             titleColor: p.bg,
             bodyColor: p.bg,
-            borderColor: p.accent,
-            borderWidth: 1,
-            cornerRadius: 4,
+            cornerRadius: 10,
             padding: 10
           }
         },
@@ -274,12 +291,12 @@ window.Analytics = {
           x: {
             grid: { display: false },
             border: { display: false },
-            ticks: { color: p.muted, font: { family: 'Archivo', size: 11, weight: '600' } }
+            ticks: { color: p.muted, font: { family: fontFamily, size: 11, weight: '600' } }
           },
           y: {
-            grid: { color: p.ruleHairline },
+            grid: { color: p.hairline },
             border: { display: false },
-            ticks: { color: p.muted, font: { family: 'Archivo', size: 11, weight: '600' } }
+            ticks: { color: p.muted, font: { family: fontFamily, size: 11, weight: '600' } }
           }
         }
       }
@@ -289,6 +306,7 @@ window.Analytics = {
   renderSummaryStats() {
     const profile = Store.getProfile();
     if (!profile) return;
+    const unit = profile?.weightUnit === 'lbs' ? 'lbs' : 'kg';
 
     let totalC = 0, totalP = 0, days = 0;
     for (let i = 0; i < 7; i++) {
@@ -306,7 +324,6 @@ window.Analytics = {
     const lastAvgC = lastDays > 0 ? Math.round(lastTotalC / lastDays) : 0;
 
     let consistent = 0;
-    const streakData = Store.getComputedStreaks();
     for (let i = 0; i < 7; i++) {
       const t = Store.getDayTotals(Utils.addDays(Utils.todayStr(), -i));
       if (t.meals > 0 && Math.abs(t.calories - profile.tdee) / profile.tdee <= 0.15) consistent++;
@@ -315,13 +332,32 @@ window.Analytics = {
 
     document.getElementById('avg-calories').textContent = avgC > 0 ? `${Utils.formatNum(avgC)} kcal` : '--';
     document.getElementById('avg-protein').textContent = avgP > 0 ? `${avgP} g` : '--';
-    document.getElementById('consistency-score').textContent = days > 0 ? `${consistencyPct}%` : '--';
+
+    // Weight change stat on 3rd card (with consistency preserved in detail)
+    const log = Store.getWeightLog().slice().sort((a, b) => a.date.localeCompare(b.date));
+    const weightStatEl = document.getElementById('consistency-score');
+    const conDetail = document.getElementById('consistency-detail');
+
+    if (log.length >= 2) {
+      const firstW = unit === 'lbs' ? window.Nutrition.kgToLbs(log[0].weight) : log[0].weight;
+      const lastW = unit === 'lbs' ? window.Nutrition.kgToLbs(log[log.length - 1].weight) : log[log.length - 1].weight;
+      const diff = (lastW - firstW).toFixed(1);
+      if (weightStatEl) weightStatEl.textContent = `${diff > 0 ? '+' : ''}${diff} ${unit}`;
+      if (conDetail) conDetail.textContent = days > 0 ? `Target consistency: ${consistencyPct}%` : `Latest: ${lastW} ${unit}`;
+    } else if (log.length === 1) {
+      const onlyW = unit === 'lbs' ? window.Nutrition.kgToLbs(log[0].weight) : log[0].weight;
+      if (weightStatEl) weightStatEl.textContent = `${onlyW} ${unit}`;
+      if (conDetail) conDetail.textContent = 'Log a second weigh-in to track delta';
+    } else {
+      if (weightStatEl) weightStatEl.textContent = days > 0 ? `${consistencyPct}%` : '--';
+      if (conDetail) conDetail.textContent = log.length === 0 ? 'No weigh-ins logged yet' : 'Within 15% of calorie target';
+    }
 
     const calChange = document.getElementById('avg-cal-change');
     if (calChange) {
       if (lastAvgC > 0 && avgC > 0) {
         const pct = Math.round(((avgC - lastAvgC) / lastAvgC) * 100);
-        calChange.textContent = `${pct >= 0 ? '+' : ''}${pct}% vs last week`;
+        calChange.textContent = `${pct >= 0 ? '+' : ''}${pct}% vs prior week`;
       } else {
         calChange.textContent = days > 0 ? `${days} logged ${days === 1 ? 'day' : 'days'} this week` : 'Last 7 logged days';
       }
@@ -335,11 +371,6 @@ window.Analytics = {
       } else {
         protChange.textContent = `Target ${profile.protein || 150}g / day`;
       }
-    }
-
-    const conDetail = document.getElementById('consistency-detail');
-    if (conDetail) {
-      conDetail.textContent = `Log streak: ${streakData?.currentStreak || 0} days`;
     }
   }
 };

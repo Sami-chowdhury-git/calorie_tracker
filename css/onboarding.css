@@ -1,331 +1,357 @@
+/* ==========================================================================
+   MacroLens — Onboarding Wizard (One Question/Group Per Screen, Ruler Sliders,
+   Calorie Ring Results Card)
+   ========================================================================== */
+
 .onboarding-container {
-  max-width: 540px;
+  max-width: 580px;
   margin: 0 auto;
-  padding: 36px 20px;
   min-height: 100vh;
+  min-height: 100dvh;
+  padding: 28px 20px 40px;
   display: flex;
   flex-direction: column;
 }
 
+/* Thin Progress Bar at Top */
 .ob-progress {
   margin-bottom: 32px;
 }
+
 .ob-progress-track {
+  width: 100%;
   height: 6px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
+  background: var(--surface-2);
+  border-radius: 6px;
   overflow: hidden;
 }
+
 .ob-progress-fill {
-  height: 100%;
   width: 20%;
-  background: var(--accent-primary);
+  height: 100%;
+  background: var(--accent);
+  border-radius: 6px;
   transition: width 280ms var(--ease);
 }
+
 .ob-step-dots {
   display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 14px;
+  justify-content: space-between;
+  margin-top: 10px;
 }
+
 .ob-dot {
   width: 28px;
   height: 28px;
-  border-radius: 4px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink-muted);
   font-size: 0.76rem;
   font-weight: 700;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
-}
-.ob-dot.active {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--rule);
-}
-.ob-dot.completed {
-  background: var(--ink-btn-bg);
-  color: var(--ink-btn-fg);
+  transition: background-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease);
 }
 
+.ob-dot.active,
+.ob-dot.completed {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Step Container */
 .onboarding-step {
   display: none;
-  flex-direction: column;
   flex: 1;
 }
+
 .onboarding-step.active {
-  display: flex;
-  animation: viewEnter 240ms var(--ease);
+  display: block;
+  animation: viewEnter 220ms var(--ease);
 }
 
 .ob-step-header {
-  text-align: center;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
+
 .ob-step-icon {
   width: 40px;
   height: 40px;
-  color: var(--text-primary);
-  margin: 0 auto 12px;
+  padding: 9px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--protein-ink);
+  margin-bottom: 12px;
 }
+
 .ob-step-header h2 {
-  font-size: 1.5rem;
-  margin-bottom: 6px;
+  font-size: clamp(1.45rem, 3vw, 1.85rem);
+  font-weight: 800;
 }
+
 .ob-step-header p {
-  color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: 0.94rem;
+  color: var(--ink-muted);
+  margin-top: 6px;
 }
 
 .ob-form-grid {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 22px;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr;
   gap: 18px;
 }
-.ob-form-grid .full-width {
-  grid-column: span 2;
+
+/* Big Tappable Gender Cards */
+.ob-toggle-group {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
 }
 
-.ob-toggle-group {
-  display: flex;
-  gap: 8px;
-}
 .ob-toggle {
-  flex: 1;
-  min-height: 44px;
-  padding: 11px 12px;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-md);
+  min-height: 54px;
+  padding: 12px 16px;
+  border-radius: var(--radius-btn);
+  border: 1.5px solid var(--hairline-strong);
+  background: var(--bg);
   color: var(--ink);
-  font-size: 0.88rem;
   font-weight: 700;
-  cursor: pointer;
-  transition: background-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease), transform var(--dur-ui) var(--ease);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-}
-.ob-toggle i,
-.ob-toggle svg {
-  width: 17px;
-  height: 17px;
-}
-.ob-toggle.active {
-  background: var(--ink-btn-bg);
-  color: var(--ink-btn-fg);
-}
-.ob-toggle:active {
-  transform: translateY(1px);
+  transition: background-color var(--dur-ui) var(--ease), border-color var(--dur-ui) var(--ease);
 }
 
-.ob-card-grid {
-  display: grid;
-  gap: 10px;
+.ob-toggle.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
 }
-.ob-selection-card {
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-md);
-  padding: 16px 18px;
-  text-align: left;
+
+/* Ruler-Style Slider Picker */
+.ob-ruler-wrap {
+  margin-top: 8px;
+  padding: 10px 12px 8px;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-btn);
+}
+
+.ob-ruler-slider {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 6px;
   cursor: pointer;
-  touch-action: manipulation;
-  transition: background-color var(--dur-ui) var(--ease), border-color var(--dur-ui) var(--ease), transform var(--dur-ui) var(--ease);
 }
+
+.ob-ruler-ticks {
+  height: 6px;
+  margin-top: 6px;
+  border-bottom: 4px dotted var(--hairline-strong);
+}
+
+/* Big Tappable Selection Cards (Activity & Goal) */
+.ob-card-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ob-selection-card {
+  width: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--hairline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 16px 18px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 3px;
+  align-items: center;
+  text-align: left;
+  transition: transform var(--dur-ui) var(--ease), border-color var(--dur-ui) var(--ease), background-color var(--dur-ui) var(--ease);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .ob-selection-card:hover {
-    background: var(--surface-2);
+    transform: translateY(-1px);
+    border-color: var(--hairline-strong);
   }
 }
-.ob-selection-card:active {
-  transform: translateY(1px);
-}
+
 .ob-selection-card.active {
-  background: var(--surface);
-  border-color: var(--rule);
-  border-left: 4px solid var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
+
 .ob-card-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--rule);
+  grid-row: span 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   background: var(--bg);
   color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 10px;
 }
+
 .ob-selection-card.active .ob-card-icon {
   background: var(--accent);
   color: var(--on-accent);
 }
-.ob-card-icon i,
-.ob-card-icon svg {
-  width: 18px;
-  height: 18px;
-}
+
 .ob-selection-card h3 {
-  font-size: 0.96rem;
-  margin-bottom: 3px;
-}
-.ob-selection-card p {
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-  line-height: 1.4;
+  font-size: 1rem;
+  font-weight: 700;
 }
 
-.ob-card-grid.goals {
-  grid-template-columns: 1fr;
+.ob-selection-card p {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
 }
 
 .goal-tag {
-  display: inline-block;
-  margin-top: 8px;
-  padding: 3px 9px;
-  background: var(--bg);
-  border: 1px solid var(--rule);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-variation-settings: 'wdth' 85;
-  font-variant-numeric: tabular-nums;
-  font-size: 0.72rem;
+  grid-column: 2;
+  justify-self: start;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+  font-size: 0.74rem;
   font-weight: 700;
-  border-radius: var(--radius-md);
+  color: var(--ink);
+}
+
+/* Step 5: Plan Building Status + Calorie Ring Results Card */
+.ob-plan-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--carbs-soft);
+  color: var(--carbs-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 14px;
 }
 
 .ob-results {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+.ob-result-ring-wrap {
+  position: relative;
+  width: 184px;
+  height: 184px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ob-result-ring-svg {
+  width: 184px;
+  height: 184px;
+  transform: rotate(-90deg);
+}
+
+.ob-result-hero {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
 }
-.ob-result-hero {
-  background: transparent;
-  border-top: 8px solid var(--rule);
-  border-bottom: 4px solid var(--rule);
-  border-radius: var(--radius-0);
-  padding: 24px 0;
-  margin-bottom: 18px;
-}
+
 .ob-result-label {
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.72rem;
-  font-weight: 700;
-  display: block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-muted);
 }
+
 .ob-result-value {
-  font-family: var(--font-sans);
-  font-variation-settings: 'wdth' 68;
-  font-size: 3.1rem;
-  font-weight: 900;
+  font-size: 2.3rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  display: block;
-  margin: 8px 0 4px;
 }
+
 .ob-result-unit {
-  color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
 }
 
 .ob-macro-cards {
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
 }
+
 .ob-macro-card {
-  background: transparent;
-  border-radius: var(--radius-0);
-  padding: 16px 10px;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-btn);
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   text-align: center;
-  border-bottom: 1px solid var(--rule);
-  transition: background-color var(--dur-ui) var(--ease);
-}
-@media (hover: hover) and (pointer: fine) {
-  .ob-macro-card:hover {
-    background: var(--surface-2);
-  }
 }
 
-@media (min-width: 720px) {
-  .onboarding-container {
-    max-width: 680px;
-  }
-  .ob-card-grid.goals {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-.ob-macro-card i,
-.ob-macro-card svg {
-  width: 20px;
-  height: 20px;
-  margin: 0 auto 8px;
-  display: block;
-}
-.macro-label {
-  color: var(--text-secondary);
-  font-size: 0.74rem;
+.ob-macro-card .macro-label {
+  font-size: 0.78rem;
   font-weight: 600;
-  display: block;
+  color: var(--ink-muted);
 }
-.macro-value {
-  font-family: var(--font-sans);
-  font-variation-settings: 'wdth' 75;
-  font-size: 1.55rem;
+
+.ob-macro-card .macro-value {
+  font-size: 1.4rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  display: block;
-  margin: 4px 0;
-  color: var(--ink);
-}
-.macro-unit {
-  color: var(--text-muted);
-  font-size: 0.7rem;
 }
 
-.ob-macro-card.protein {
-  border-top: 3px solid var(--protein-color);
-}
-.ob-macro-card.carbs {
-  border-top: 3px solid var(--carbs-color);
-}
-.ob-macro-card.fats {
-  border-top: 3px solid var(--fats-color);
-}
-.ob-macro-card.protein i,
-.ob-macro-card.protein .macro-value {
-  color: var(--accent-text);
+.ob-macro-card.protein .macro-value { color: var(--protein-ink); }
+.ob-macro-card.carbs .macro-value { color: var(--carbs-ink); }
+.ob-macro-card.fats .macro-value { color: var(--fat-ink); }
+
+.ob-macro-card .macro-unit {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
 }
 
+/* Bottom Navigation Bar inside Onboarding */
 .ob-nav {
+  margin-top: 24px;
+  padding-top: 16px;
   display: flex;
+  justify-content: space-between;
   gap: 12px;
-  margin-top: auto;
-  padding-top: 24px;
-}
-.ob-nav .btn {
-  flex: 1;
 }
 
-@media (max-width: 480px) {
-  .ob-form-grid {
-    grid-template-columns: 1fr;
-  }
-  .ob-form-grid .full-width {
-    grid-column: span 1;
-  }
-  .ob-step-header h2 {
-    font-size: 1.3rem;
-  }
-  .ob-result-value {
-    font-size: 2.4rem;
-  }
+.ob-nav #ob-next-btn,
+.ob-nav #ob-finish-btn {
+  margin-left: auto;
+  min-width: 150px;
 }

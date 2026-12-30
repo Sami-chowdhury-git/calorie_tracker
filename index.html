@@ -11,7 +11,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62.5..125,100..900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
@@ -33,323 +33,345 @@
 </head>
 <body>
 
-  <!-- SCREEN 1: EDITORIAL LANDING & AUTH -->
+  <!-- SCREEN 1: PHOTO-LED LANDING & AUTH -->
   <section id="auth-screen" class="screen active">
     <header class="landing-header">
       <div class="landing-header-inner">
         <a href="#auth-screen" class="landing-brand" aria-label="MacroLens Home">
           <svg class="landing-brand-mark svg-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-            <rect x="1.5" y="1.5" width="25" height="25" rx="3" stroke="currentColor" stroke-width="1.5" />
-            <circle cx="14" cy="14" r="6.5" stroke="currentColor" stroke-width="1.5" />
-            <circle cx="14" cy="14" r="2.2" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" />
-            <path d="M14 4.5V7M14 21V23.5M4.5 14H7M21 14H23.5" stroke="currentColor" stroke-width="1.5" />
+            <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="1.75" />
+            <circle cx="14" cy="14" r="6.5" stroke="currentColor" stroke-width="1.75" />
+            <circle cx="14" cy="14" r="2.4" fill="var(--accent)" />
           </svg>
           <span>Macro<span class="accent">Lens</span></span>
         </a>
         <nav class="landing-nav" aria-label="Landing navigation">
           <a href="#landing-features" class="landing-nav-hide-sm">Features</a>
-          <a href="#landing-tech" class="landing-nav-hide-sm">Under the hood</a>
+          <a href="#landing-how" class="landing-nav-hide-sm">How it works</a>
           <button type="button" class="landing-nav-link" id="nav-privacy-btn">Privacy</button>
           <button type="button" class="landing-nav-link" id="nav-terms-btn">Terms</button>
-          <a href="#landing-auth-section" id="landing-nav-signin" class="landing-nav-signin">Sign In</a>
+          <a href="#landing-auth-section" id="landing-nav-signin" class="landing-nav-signin">Sign in</a>
         </nav>
       </div>
     </header>
 
     <main class="landing-main">
-      <!-- SPLIT HERO -->
-      <section class="landing-hero">
-        <div class="landing-hero-copy-col">
-          <h1>Track daily calories, macros, and hydration with label-grade clarity.</h1>
-          <p class="landing-hero-copy">
-            Log meals from a plate photo, a quick note, a barcode, or exact grams, and see where your day stands in one place.
-          </p>
-          <div class="landing-hero-actions">
-            <a href="#landing-auth-section" id="landing-cta-btn" class="btn btn-primary">
-              Start Tracking
-              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </a>
-            <a href="#landing-features" class="btn btn-ghost">See What's Inside</a>
-          </div>
-        </div>
+      <!-- FULL-BLEED PHOTO HERO + PHONE-FRAMED LIVE PREVIEW -->
+      <section class="landing-hero-bleed">
+        <div class="landing-hero-stage">
+          <div class="landing-hero-photo-box">
+            <picture class="landing-hero-bg-pic">
+              <source media="(max-width: 767px)" srcset="assets/photos/hero-portrait.webp" type="image/webp" />
+              <source media="(max-width: 767px)" srcset="assets/photos/hero-portrait.jpg" />
+              <source srcset="assets/photos/hero.webp" type="image/webp" />
+              <img src="assets/photos/hero.jpg" alt="Fresh breakfast bowls with berries, oats, and seeds on warm wood" width="1600" height="1066" class="landing-hero-bg-img" />
+            </picture>
+            <div class="landing-hero-scrim" aria-hidden="true"></div>
 
-        <!-- LIVE HTML/CSS NUTRITION-LABEL PREVIEW OF HOME -->
-        <aside class="landing-hero-preview" aria-label="Sample dashboard preview">
-          <div class="preview-header nl-rule-heavy">
-            <span class="t-label">Sample Day Ledger</span>
-            <span class="t-label">2,200 kcal Target</span>
-          </div>
-
-          <div class="preview-energy-block">
-            <div class="preview-kcal-row">
-              <span class="preview-kcal-num t-display">1,640</span>
-              <span class="preview-kcal-unit">kcal remaining</span>
-            </div>
-            <div class="preview-ratio">
-              <strong>560</strong> eaten <span>/</span> <strong>2,200</strong> target kcal
-            </div>
-            <div class="preview-split-bar" aria-hidden="true">
-              <span style="width: 12.4%; background: var(--accent);"></span>
-              <span style="width: 9.5%; background: var(--ink);"></span>
-              <span style="width: 3.6%; background: var(--ink-muted);"></span>
-            </div>
-          </div>
-
-          <div class="preview-macros">
-            <div class="preview-macro-row">
-              <div class="preview-macro-top">
-                <span>Protein</span>
-                <span><strong>68g</strong> / 165g · 41%</span>
+            <div class="landing-hero-grid">
+              <div class="landing-hero-panel">
+                <h1>Track meals, macros, and water without the daily friction.</h1>
+                <p class="landing-hero-copy">
+                  Snap a photo of your plate, scan a barcode, or log in grams and see your daily calorie ring and macro balance in one calm view.
+                </p>
+                <div class="landing-hero-actions">
+                  <a href="#landing-auth-section" id="landing-cta-btn" class="btn btn-primary btn-lg">
+                    Start tracking
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </a>
+                  <a href="#landing-auth-section" class="btn btn-secondary btn-lg">Sign in</a>
+                </div>
               </div>
-              <div class="nl-meter"><div class="nl-meter-fill protein" style="width: 41%;"></div></div>
-            </div>
-            <div class="preview-macro-row">
-              <div class="preview-macro-top">
-                <span>Carbohydrates</span>
-                <span><strong>52g</strong> / 220g · 24%</span>
-              </div>
-              <div class="nl-meter"><div class="nl-meter-fill carbs" style="width: 24%;"></div></div>
-            </div>
-            <div class="preview-macro-row">
-              <div class="preview-macro-top">
-                <span>Total Fat</span>
-                <span><strong>18g</strong> / 73g · 25%</span>
-              </div>
-              <div class="nl-meter"><div class="nl-meter-fill fats" style="width: 25%;"></div></div>
-            </div>
-          </div>
 
-          <div class="preview-hydration">
-            <div class="preview-macro-top">
-              <span class="t-label">Hydration</span>
-              <span><strong>1,500</strong> / 2,500 ml · 60%</span>
-            </div>
-            <div class="preview-water-segs" aria-hidden="true">
-              <span class="filled"></span><span class="filled"></span><span class="filled"></span>
-              <span class="filled"></span><span class="filled"></span><span class="filled"></span>
-              <span></span><span></span><span></span><span></span>
-            </div>
-          </div>
-        </aside>
-      </section>
+              <!-- PHONE-FRAMED LIVE HTML PREVIEW OF MACROLENS DASHBOARD -->
+              <aside class="hero-phone-frame" aria-label="Live dashboard preview">
+                <div class="hero-phone-screen">
+                  <div class="phone-notch-bar">
+                    <span>MacroLens</span>
+                    <span>Today</span>
+                  </div>
 
-      <!-- SHOWCASE + 3 FUNCTIONAL FEATURE GROUPS -->
-      <section id="landing-features" class="landing-features-section" aria-labelledby="features-heading">
-        <div class="landing-section-head">
-          <h2 id="features-heading">Built around three daily habits</h2>
-          <p class="landing-section-lead">Log meals in seconds, understand the trend, and stay consistent week after week.</p>
-        </div>
+                  <div class="phone-card">
+                    <div class="phone-ring-row">
+                      <svg class="phone-ring-svg" viewBox="0 0 84 84" aria-hidden="true">
+                        <circle cx="42" cy="42" r="34" fill="none" stroke="var(--surface-2)" stroke-width="8" />
+                        <circle cx="42" cy="42" r="34" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="138" />
+                      </svg>
+                      <div>
+                        <span class="phone-kcal-big">1,420</span>
+                        <span class="phone-kcal-sub">kcal remaining · 780 / 2,200</span>
+                      </div>
+                    </div>
 
-        <!-- LARGER SHOWCASE: AI FOOD SCANNER -->
-        <div class="scanner-showcase">
-          <div class="scanner-showcase-copy">
-            <span class="t-label">AI Food Scanner</span>
-            <h3>Turn a plate photo or note into editable ingredients.</h3>
-            <p>
-              Take a photo or type what you ate in plain words. MacroLens breaks the meal into individual items, estimates gram portions, and lets you adjust servings or swap weights before adding it to your diary.
-            </p>
-          </div>
-          <div class="scanner-showcase-sample" aria-hidden="true">
-            <div class="nl-row">
-              <span><strong>Grilled Chicken Breast</strong> · 160g</span>
-              <span>264 kcal</span>
-            </div>
-            <div class="nl-row">
-              <span><strong>Steamed Basmati Rice</strong> · 150g</span>
-              <span>195 kcal</span>
-            </div>
-            <div class="nl-row nl-row-strong">
-              <span><strong>Roasted Broccoli</strong> · 90g</span>
-              <span>31 kcal</span>
-            </div>
-            <div class="scanner-sample-total">
-              <span>Detected Meal Total</span>
-              <span>490 kcal · P 51g · C 45g · F 9g</span>
+                    <div class="phone-macros-stack">
+                      <div class="phone-macro-line">
+                        <div class="phone-macro-top"><span>Protein</span><span class="macro-tag-p">68 / 165g</span></div>
+                        <div class="macro-bar-track"><div class="macro-bar-fill protein" style="width:41%;"></div></div>
+                      </div>
+                      <div class="phone-macro-line">
+                        <div class="phone-macro-top"><span>Carbs</span><span class="macro-tag-c">84 / 220g</span></div>
+                        <div class="macro-bar-track"><div class="macro-bar-fill carbs" style="width:38%;"></div></div>
+                      </div>
+                      <div class="phone-macro-line">
+                        <div class="phone-macro-top"><span>Fat</span><span class="macro-tag-f">24 / 73g</span></div>
+                        <div class="macro-bar-track"><div class="macro-bar-fill fat" style="width:33%;"></div></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="phone-card phone-meal-row">
+                    <picture>
+                      <source srcset="assets/photos/breakfast.webp" type="image/webp" />
+                      <img src="assets/photos/breakfast.jpg" alt="Berry oatmeal bowl" width="42" height="42" class="phone-meal-thumb" />
+                    </picture>
+                    <div style="flex:1;min-width:0;">
+                      <span class="phone-meal-title">Berry Oat Bowl</span>
+                      <span class="phone-meal-sub">Breakfast · P 18g · C 52g · F 9g</span>
+                    </div>
+                    <strong style="font-size:0.84rem;" class="t-num">360 kcal</strong>
+                  </div>
+                </div>
+              </aside>
             </div>
           </div>
-        </div>
-
-        <!-- 3 FEATURE GROUPS AS LABEL ROWS -->
-        <div class="landing-groups-grid">
-          <section class="feature-group" aria-label="Log it">
-            <h3>Log it</h3>
-            <div class="feature-group-rows">
-              <div class="nl-row">
-                <div>
-                  <strong>Photo &amp; Note Logging</strong>
-                  <span class="fg-desc">Estimate meals from photos or plain-text notes with editable portions.</span>
-                </div>
-                <span class="fg-tag">AI Scan</span>
-              </div>
-              <div class="nl-row">
-                <div>
-                  <strong>Barcode Lookup</strong>
-                  <span class="fg-desc">Scan packaged foods with your camera or type any UPC/EAN code.</span>
-                </div>
-                <span class="fg-tag">Serving Sizes</span>
-              </div>
-              <div class="nl-row">
-                <div>
-                  <strong>Meal Diary &amp; Quick Re-add</strong>
-                  <span class="fg-desc">Organize Breakfast, Lunch, Dinner, and Snacks with one-tap repeat meals.</span>
-                </div>
-                <span class="fg-tag">4 Meals</span>
-              </div>
-            </div>
-          </section>
-
-          <section class="feature-group" aria-label="Understand it">
-            <h3>Understand it</h3>
-            <div class="feature-group-rows">
-              <div class="nl-row">
-                <div>
-                  <strong>Daily Energy &amp; Macro Split</strong>
-                  <span class="fg-desc">See remaining calories alongside protein, carb, and fat contribution bars.</span>
-                </div>
-                <span class="fg-tag">Custom Targets</span>
-              </div>
-              <div class="nl-row">
-                <div>
-                  <strong>Key Micronutrients &amp; Water</strong>
-                  <span class="fg-desc">Watch Fiber goals, Sugar/Sodium ceilings, and +250/+500/+750 ml water logs.</span>
-                </div>
-                <span class="fg-tag">Micros &amp; ml</span>
-              </div>
-              <div class="nl-row">
-                <div>
-                  <strong>Trends &amp; Printable Exports</strong>
-                  <span class="fg-desc">Inspect 7-day calorie vs target charts, body weight graphs, CSVs, and PDFs.</span>
-                </div>
-                <span class="fg-tag">CSV / PDF</span>
-              </div>
-            </div>
-          </section>
-
-          <section class="feature-group" aria-label="Stay consistent">
-            <h3>Stay consistent</h3>
-            <div class="feature-group-rows">
-              <div class="nl-row">
-                <div>
-                  <strong>Contextual AI Coach</strong>
-                  <span class="fg-desc">Ask questions in saved conversation threads grounded in your actual logs.</span>
-                </div>
-                <span class="fg-tag">Saved Threads</span>
-              </div>
-              <div class="nl-row">
-                <div>
-                  <strong>Streaks &amp; Milestone Stamps</strong>
-                  <span class="fg-desc">Track consecutive logging days and unlock 12 verifiable achievement stamps.</span>
-                </div>
-                <span class="fg-tag">12 Stamps</span>
-              </div>
-              <div class="nl-row">
-                <div>
-                  <strong>Flexible Measurements</strong>
-                  <span class="fg-desc">Switch freely between kg/lbs and cm/ft-in without losing historical accuracy.</span>
-                </div>
-                <span class="fg-tag">kg / lbs</span>
-              </div>
-            </div>
-          </section>
         </div>
       </section>
 
-      <!-- SIGN IN / SIGN UP SECTION (SIMPLIFIED) -->
-      <section id="landing-auth-section" class="landing-auth-section">
-        <div class="landing-auth-intro">
-          <h2>Open your nutrition ledger</h2>
-          <p>Sign in with your account or create a profile in under a minute. Everything saves automatically so you can switch between desktop and phone seamlessly.</p>
-          <ul class="landing-spec-list">
-            <li><span>Unit preferences</span><span>kg / lbs and cm / ft-in</span></li>
-            <li><span>Themes</span><span>Cream Paper and Ink Black</span></li>
-            <li><span>Exports</span><span>Spreadsheet CSV &amp; formatted PDF</span></li>
-          </ul>
+      <!-- ALTERNATING PHOTO & FEATURE ROWS -->
+      <section id="landing-features" class="landing-container" aria-labelledby="features-heading">
+        <div class="landing-section-intro">
+          <h2 id="features-heading">Designed for real meals and everyday habits</h2>
+          <p>Fast logging when you are busy, and clear nutrition data whenever you want to look closer.</p>
         </div>
 
-        <div class="landing-auth-card" id="landing-auth-card">
-          <div class="auth-brand">
-            <h3 class="brand-title">Macro<span class="accent">Lens</span></h3>
-            <p class="brand-subtitle">Sign in or create an account</p>
+        <div class="feature-rows-stack">
+          <!-- 1. Snap a photo -->
+          <div class="feature-split-row">
+            <div class="feature-media-col scanner-media-wrap">
+              <picture>
+                <source srcset="assets/photos/scanner.webp" type="image/webp" />
+                <img src="assets/photos/scanner.jpg" alt="Taking a photo of food on a plate with a phone" width="1100" height="733" loading="lazy" class="scanner-photo" />
+              </picture>
+              <div class="scanner-result-overlay" aria-hidden="true">
+                <div class="scanner-overlay-title">Detected ingredients</div>
+                <div class="scanner-item-line"><span>Grilled chicken · 160g</span><strong>264 kcal</strong></div>
+                <div class="scanner-item-line"><span>Steamed rice · 150g</span><strong>195 kcal</strong></div>
+                <div class="scanner-item-line"><span>Roasted broccoli · 90g</span><strong>31 kcal</strong></div>
+                <div class="scanner-item-total">
+                  <span>Meal total</span>
+                  <span><span class="macro-tag-p">P 51g</span> · <span class="macro-tag-c">C 45g</span> · <span class="macro-tag-f">F 9g</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="feature-copy-col">
+              <h3>Snap a photo and adjust portions in grams</h3>
+              <p>Upload or take a photo of your plate, or describe what you ate in plain language. MacroLens separates the dish into individual ingredients so you can tweak gram weights before saving.</p>
+              <ul class="feature-bullets">
+                <li><span class="feature-bullet-dot"></span>Camera photo scanner and plain-text meal parser</li>
+                <li><span class="feature-bullet-dot"></span>Editable serving weights and per-ingredient breakdown</li>
+                <li><span class="feature-bullet-dot"></span>Open Food Facts barcode lookup for packaged foods</li>
+              </ul>
+            </div>
           </div>
 
-          <form id="auth-login-form" class="auth-form">
-            <h4 class="auth-heading">Sign In</h4>
-            <div class="input-group">
-              <label for="login-email">Email</label>
-              <input type="email" id="login-email" class="input-field" placeholder="you@example.com" required autocomplete="email" />
+          <!-- 2. Log in seconds -->
+          <div class="feature-split-row reverse">
+            <div class="feature-media-col meal-photo-mosaic" aria-hidden="true">
+              <div class="mosaic-tile">
+                <picture>
+                  <source srcset="assets/photos/breakfast.webp" type="image/webp" />
+                  <img src="assets/photos/breakfast.jpg" alt="Breakfast bowl" width="600" height="400" loading="lazy" />
+                </picture>
+                <div class="mosaic-tile-caption"><span>Breakfast</span><span>380 kcal</span></div>
+              </div>
+              <div class="mosaic-tile">
+                <picture>
+                  <source srcset="assets/photos/lunch.webp" type="image/webp" />
+                  <img src="assets/photos/lunch.jpg" alt="Grilled chicken rice lunch" width="600" height="600" loading="lazy" />
+                </picture>
+                <div class="mosaic-tile-caption"><span>Lunch</span><span>640 kcal</span></div>
+              </div>
+              <div class="mosaic-tile">
+                <picture>
+                  <source srcset="assets/photos/dinner.webp" type="image/webp" />
+                  <img src="assets/photos/dinner.jpg" alt="Seared salmon dinner" width="600" height="400" loading="lazy" />
+                </picture>
+                <div class="mosaic-tile-caption"><span>Dinner</span><span>590 kcal</span></div>
+              </div>
+              <div class="mosaic-tile">
+                <picture>
+                  <source srcset="assets/photos/snack.webp" type="image/webp" />
+                  <img src="assets/photos/snack.jpg" alt="Yogurt and berries snack" width="600" height="400" loading="lazy" />
+                </picture>
+                <div class="mosaic-tile-caption"><span>Snacks</span><span>240 kcal</span></div>
+              </div>
             </div>
-            <div class="input-group">
-              <label for="login-password">Password</label>
-              <input type="password" id="login-password" class="input-field" placeholder="Enter your password" required autocomplete="current-password" />
+            <div class="feature-copy-col">
+              <h3>Log in seconds across a visual food diary</h3>
+              <p>Meals stay organized under Breakfast, Lunch, Dinner, and Snacks with photo thumbnails, color-coded protein, carbs, and fat, and one-tap chips for the foods you eat most often.</p>
+              <ul class="feature-bullets">
+                <li><span class="feature-bullet-dot"></span>7-day week strip for browsing past days quickly</li>
+                <li><span class="feature-bullet-dot"></span>Horizontally scrolling Recently logged chips for 1-tap re-add</li>
+                <li><span class="feature-bullet-dot"></span>Tracks fiber, sugar, sodium, and +250 / +500 / +750 ml water</li>
+              </ul>
             </div>
-            <button type="submit" id="login-submit-btn" class="btn btn-primary btn-full">
-              <span>Sign In</span>
-              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </button>
-            <p class="auth-switch">
-              New to MacroLens? <a href="#" id="show-signup">Create an account</a>
-            </p>
-          </form>
+          </div>
 
-          <form id="auth-signup-form" class="auth-form hidden">
-            <h4 class="auth-heading">Create Account</h4>
-            <div class="input-group">
-              <label for="signup-name">Full Name</label>
-              <input type="text" id="signup-name" class="input-field" placeholder="Your name" required autocomplete="name" />
+          <!-- 3. See your progress -->
+          <div class="feature-split-row">
+            <div class="feature-media-col showcase-visual-card" aria-hidden="true">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <strong>Weekly calorie intake</strong>
+                <span class="t-label">Dashed target · 2,200 kcal</span>
+              </div>
+              <div class="sample-bars-chart">
+                <div class="sample-bars-target"></div>
+                <div class="sample-bar-col"><div class="sample-bar-fill" style="height:72%;"></div><span>Mo</span></div>
+                <div class="sample-bar-col"><div class="sample-bar-fill" style="height:78%;"></div><span>Tu</span></div>
+                <div class="sample-bar-col"><div class="sample-bar-fill" style="height:74%;"></div><span>We</span></div>
+                <div class="sample-bar-col"><div class="sample-bar-fill" style="height:82%;"></div><span>Th</span></div>
+                <div class="sample-bar-col"><div class="sample-bar-fill" style="height:75%;"></div><span>Fr</span></div>
+                <div class="sample-bar-col"><div class="sample-bar-fill" style="height:79%;"></div><span>Sa</span></div>
+                <div class="sample-bar-col"><div class="sample-bar-fill" style="height:68%;"></div><span>Su</span></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--ink-muted);">
+                <span>7D / 30D weight trend</span>
+                <strong>CSV &amp; PDF exports</strong>
+              </div>
             </div>
-            <div class="input-group">
-              <label for="signup-email">Email</label>
-              <input type="email" id="signup-email" class="input-field" placeholder="you@example.com" required autocomplete="email" />
+            <div class="feature-copy-col">
+              <h3>See your progress in clear weekly charts</h3>
+              <p>Compare daily intake against your calorie target, log body weight in kilograms or pounds over 7 or 30 days, and export clean CSV spreadsheets or formatted PDF reports whenever you need them.</p>
+              <ul class="feature-bullets">
+                <li><span class="feature-bullet-dot"></span>Mifflin-St Jeor target calculator with custom macro overrides</li>
+                <li><span class="feature-bullet-dot"></span>Seamless switching between kg / lbs and cm / ft-in</li>
+                <li><span class="feature-bullet-dot"></span>Light cream and dark charcoal themes synced instantaneously</li>
+              </ul>
             </div>
-            <div class="input-group">
-              <label for="signup-password">Password</label>
-              <input type="password" id="signup-password" class="input-field" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password" />
+          </div>
+
+          <!-- 4. Stay consistent -->
+          <div class="feature-split-row reverse">
+            <div class="feature-media-col showcase-visual-card" aria-hidden="true">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <strong style="font-size:1.35rem;display:block;">7-day streak</strong>
+                  <span class="t-label">Daily logging consistency</span>
+                </div>
+                <span style="padding:5px 10px;border-radius:8px;background:var(--carbs-soft);color:var(--carbs-ink);font-size:0.78rem;font-weight:700;">On track</span>
+              </div>
+              <div class="sample-streak-dots">
+                <span class="sample-dot">M</span>
+                <span class="sample-dot">T</span>
+                <span class="sample-dot">W</span>
+                <span class="sample-dot">T</span>
+                <span class="sample-dot">F</span>
+                <span class="sample-dot">S</span>
+                <span class="sample-dot">S</span>
+              </div>
+              <div style="padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--hairline);font-size:0.85rem;">
+                <strong>AI Coach:</strong> You have 42g protein and 510 kcal left today. A Greek yogurt bowl or grilled salmon plate fits cleanly.
+              </div>
             </div>
-            <button type="submit" id="signup-submit-btn" class="btn btn-primary btn-full">
-              <span>Get Started</span>
-              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </button>
-            <p class="auth-switch">
-              Already have an account? <a href="#" id="show-login">Sign in</a>
-            </p>
-          </form>
+            <div class="feature-copy-col">
+              <h3>Stay consistent with streaks, badges, and an AI Coach</h3>
+              <p>Build momentum with a visual 7-day streak tracker and 12 milestone badges, and ask the built-in AI Coach practical questions grounded directly in your logged meals and remaining targets.</p>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- COMPACT UNDER THE HOOD SECTION -->
-      <section id="landing-tech" class="under-hood-section" aria-label="Under the hood">
-        <div class="under-hood-head">
-          <h2>Under the hood</h2>
-          <span class="t-label">Architecture &amp; Standards</span>
+      <!-- HOW IT WORKS (3 STEPS) -->
+      <section id="landing-how" class="how-it-works-section" aria-labelledby="how-heading">
+        <h2 id="how-heading">How it works</h2>
+        <div class="how-steps-grid">
+          <div class="how-step-card">
+            <h3>Set your personal targets</h3>
+            <p>Answer five quick questions to calculate your daily calories, protein, carbs, fat, and water goals using Mifflin-St Jeor.</p>
+          </div>
+          <div class="how-step-card">
+            <h3>Log meals your way</h3>
+            <p>Snap a plate photo, type a short note, scan a packaged barcode, or re-add a frequent meal in one tap.</p>
+          </div>
+          <div class="how-step-card">
+            <h3>Track trends across devices</h3>
+            <p>Your diary, hydration, weight history, and coach threads sync securely to your account on desktop and phone.</p>
+          </div>
         </div>
-        <div class="under-hood-rows">
-          <div class="nl-row">
-            <span>Target Calculation</span>
-            <span>Mifflin-St Jeor BMR/TDEE &amp; balanced macro ratios</span>
+      </section>
+
+      <!-- SPLIT SIGN IN / SIGN UP SECTION WITH INGREDIENTS.WEBP -->
+      <section id="landing-auth-section" class="landing-auth-wrap">
+        <div class="landing-auth-shell">
+          <div class="landing-auth-photo-pane">
+            <picture>
+              <source srcset="assets/photos/ingredients.webp" type="image/webp" />
+              <img src="assets/photos/ingredients.jpg" alt="Fresh bell pepper, tomato, herbs, and eggs on a wooden board" width="733" height="1100" loading="lazy" />
+            </picture>
+            <div class="landing-auth-photo-caption">
+              Your diary, macro targets, and hydration sync automatically across desktop and mobile.
+            </div>
           </div>
-          <div class="nl-row">
-            <span>AI Parsing &amp; Coaching</span>
-            <span>Google Gemini Flash via authenticated proxy</span>
-          </div>
-          <div class="nl-row">
-            <span>Session &amp; Storage</span>
-            <span>Signed HttpOnly JWT cookies synced to PostgreSQL with timestamp merging</span>
-          </div>
-          <div class="nl-row">
-            <span>Packaged Foods</span>
-            <span>Open Food Facts v2 per-serving database lookups</span>
+
+          <div class="landing-auth-card" id="landing-auth-card">
+            <div class="auth-brand">
+              <h3 class="brand-title">Macro<span class="accent">Lens</span></h3>
+              <p class="brand-subtitle">Sign in or create your free account</p>
+            </div>
+
+            <form id="auth-login-form" class="auth-form">
+              <h4 class="auth-heading">Sign in</h4>
+              <div class="input-group">
+                <label for="login-email">Email</label>
+                <input type="email" id="login-email" class="input-field" placeholder="you@example.com" required autocomplete="email" />
+              </div>
+              <div class="input-group">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" class="input-field" placeholder="Enter your password" required autocomplete="current-password" />
+              </div>
+              <button type="submit" id="login-submit-btn" class="btn btn-primary btn-full">
+                <span>Sign in</span>
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+              <p class="auth-switch">
+                New to MacroLens? <a href="#" id="show-signup">Create an account</a>
+              </p>
+            </form>
+
+            <form id="auth-signup-form" class="auth-form hidden">
+              <h4 class="auth-heading">Create account</h4>
+              <div class="input-group">
+                <label for="signup-name">Full name</label>
+                <input type="text" id="signup-name" class="input-field" placeholder="Your name" required autocomplete="name" />
+              </div>
+              <div class="input-group">
+                <label for="signup-email">Email</label>
+                <input type="email" id="signup-email" class="input-field" placeholder="you@example.com" required autocomplete="email" />
+              </div>
+              <div class="input-group">
+                <label for="signup-password">Password</label>
+                <input type="password" id="signup-password" class="input-field" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password" />
+              </div>
+              <button type="submit" id="signup-submit-btn" class="btn btn-primary btn-full">
+                <span>Get started</span>
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+              <p class="auth-switch">
+                Already have an account? <a href="#" id="show-login">Sign in</a>
+              </p>
+            </form>
           </div>
         </div>
       </section>
 
       <footer class="landing-footer">
-        <span>MacroLens Nutrition &amp; Macro Tracker</span>
+        <span>MacroLens Calorie, Macro &amp; Hydration Tracker</span>
         <div class="landing-footer-links">
           <button type="button" class="legal-inline-btn" id="landing-privacy-link">Privacy Policy</button>
           <button type="button" class="legal-inline-btn" id="landing-terms-link">Terms and Conditions</button>
@@ -433,6 +455,10 @@
                 <option value="lbs">lbs</option>
               </select>
             </div>
+            <div class="ob-ruler-wrap">
+              <input type="range" id="ob-weight-ruler" class="ob-ruler-slider" min="35" max="160" step="0.5" value="70" aria-label="Weight ruler slider" />
+              <div class="ob-ruler-ticks" aria-hidden="true"></div>
+            </div>
           </div>
           <div class="input-group">
             <label for="ob-height">Height</label>
@@ -442,6 +468,10 @@
                 <option value="cm">cm</option>
                 <option value="ft">ft/in</option>
               </select>
+            </div>
+            <div class="ob-ruler-wrap" id="ob-height-ruler-wrap">
+              <input type="range" id="ob-height-ruler" class="ob-ruler-slider" min="120" max="220" step="1" value="175" aria-label="Height ruler slider" />
+              <div class="ob-ruler-ticks" aria-hidden="true"></div>
             </div>
           </div>
           <div class="input-group hidden" id="ob-height-inches-group">
@@ -558,41 +588,35 @@
 
       <div class="onboarding-step" data-step="5">
         <div class="ob-step-header">
-          <svg class="ob-step-icon svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-            <rect x="4" y="4" width="16" height="16" rx="2" />
-            <path d="M9 12l2 2 4-4" />
-          </svg>
-          <h2>Calculated Daily Targets</h2>
-          <p>You can revise any calorie or macro goal later from the dashboard.</p>
+          <div class="ob-plan-status" id="ob-plan-status">Personalized daily plan ready</div>
+          <h2>Your daily macro plan</h2>
+          <p>You can adjust any calorie or macro target later from the dashboard.</p>
         </div>
         <div class="ob-results">
-          <div class="ob-result-hero">
-            <span class="ob-result-label">Daily Calorie Target</span>
-            <span class="ob-result-value" id="ob-tdee-value">2,200</span>
-            <span class="ob-result-unit">kcal / day</span>
+          <div class="ob-result-ring-wrap">
+            <svg class="ob-result-ring-svg" viewBox="0 0 184 184" aria-hidden="true">
+              <circle cx="92" cy="92" r="78" fill="none" stroke="var(--surface-2)" stroke-width="12" />
+              <circle id="ob-result-ring-fill" cx="92" cy="92" r="78" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="490.09" stroke-dashoffset="98" style="transition: stroke-dashoffset 500ms var(--ease);" />
+            </svg>
+            <div class="ob-result-hero">
+              <span class="ob-result-label">Daily target</span>
+              <span class="ob-result-value" id="ob-tdee-value">2,200</span>
+              <span class="ob-result-unit">kcal / day</span>
+            </div>
           </div>
           <div class="ob-macro-cards">
             <div class="ob-macro-card protein">
-              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                <path d="M12 3l7 4v10l-7 4-7-4V7l7-4z" />
-              </svg>
               <span class="macro-label">Protein</span>
               <span class="macro-value" id="ob-protein-value">165</span>
               <span class="macro-unit">g / day</span>
             </div>
             <div class="ob-macro-card carbs">
-              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                <path d="M4 18h16M6 14h12M8 10h8M12 6v12" />
-              </svg>
               <span class="macro-label">Carbs</span>
               <span class="macro-value" id="ob-carbs-value">220</span>
               <span class="macro-unit">g / day</span>
             </div>
             <div class="ob-macro-card fats">
-              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                <path d="M12 4c0 0-5 6.5-5 10a5 5 0 0 0 10 0c0-3.5-5-10-5-10z" />
-              </svg>
-              <span class="macro-label">Fats</span>
+              <span class="macro-label">Fat</span>
               <span class="macro-value" id="ob-fat-value">73</span>
               <span class="macro-unit">g / day</span>
             </div>
@@ -628,19 +652,26 @@
 
     <header id="app-header" class="app-header">
       <div class="header-left">
-        <h1 class="header-logo">
-          <svg class="header-logo-mark svg-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-            <rect x="2" y="2" width="24" height="24" rx="3" stroke="currentColor" stroke-width="1.5" />
-            <circle cx="14" cy="14" r="6.5" stroke="currentColor" stroke-width="1.5" />
-            <circle cx="14" cy="14" r="2.2" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" />
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="svg-icon" style="width:26px;height:26px;" viewBox="0 0 28 28" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="1.75" />
+            <circle cx="14" cy="14" r="6.5" stroke="currentColor" stroke-width="1.75" />
+            <circle cx="14" cy="14" r="2.4" fill="var(--accent)" />
           </svg>
-          <span>Macro<span class="accent">Lens</span></span>
-        </h1>
+        </span>
+        <span class="header-title">Macro<span class="accent">Lens</span></span>
+      </div>
+      <div class="header-shell-context">
+        <span id="header-today-date">Today</span>
       </div>
       <div class="header-right">
-        <button id="theme-toggle-btn" class="theme-toggle" title="Toggle theme" aria-label="Toggle color theme">
-          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+        <button id="theme-toggle-btn" class="icon-btn" title="Toggle theme" aria-label="Toggle color theme">
+          <svg class="svg-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
             <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" />
+          </svg>
+          <svg class="svg-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" />
+            <path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
           </svg>
         </button>
 
@@ -648,26 +679,29 @@
           <button
             type="button"
             id="account-menu-btn"
-            class="btn btn-ghost btn-sm account-menu-trigger"
+            class="account-trigger-btn"
             aria-haspopup="menu"
             aria-expanded="false"
             aria-controls="account-menu"
           >
-            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
-            </svg>
-            <span id="header-user-name">Account</span>
-            <svg class="svg-icon chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <span class="account-avatar-dot" aria-hidden="true">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+              </svg>
+            </span>
+            <span id="header-user-name" class="account-user-name">Account</span>
+            <svg class="svg-icon account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
               <path d="M6 9l6 6 6-6" />
             </svg>
           </button>
 
           <div id="account-menu" class="account-menu hidden" role="menu" aria-labelledby="account-menu-btn">
-            <div class="account-menu-head">
-              <span class="t-label">Signed in</span>
+            <div class="account-menu-header">
+              <span class="account-menu-label">Signed in as</span>
               <span id="account-menu-email" class="account-menu-email">Account settings</span>
             </div>
+            <div class="account-menu-divider" role="separator"></div>
             <button type="button" id="account-goals-btn" class="account-menu-item" role="menuitem">
               <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" />
@@ -683,7 +717,7 @@
             </button>
             <button type="button" id="account-terms-btn" class="account-menu-item" role="menuitem">
               <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                <rect x="5" y="3" width="14" height="18" rx="1" />
+                <rect x="5" y="3" width="14" height="18" rx="2" />
                 <path d="M9 8h6M9 12h6M9 16h4" />
               </svg>
               <span>Terms &amp; Conditions</span>
@@ -695,7 +729,7 @@
               </svg>
               <span>Sign Out</span>
             </button>
-            <button type="button" id="reset-data-btn" class="account-menu-item account-menu-danger" role="menuitem">
+            <button type="button" id="reset-data-btn" class="account-menu-item account-menu-item-destructive" role="menuitem">
               <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                 <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6" />
               </svg>
@@ -714,7 +748,7 @@
           <p id="confirm-modal-msg"></p>
           <div class="confirm-actions">
             <button id="confirm-modal-cancel" class="btn btn-ghost">Cancel</button>
-            <button id="confirm-modal-ok" class="btn btn-secondary">Confirm</button>
+            <button id="confirm-modal-ok" class="btn btn-primary">Confirm</button>
           </div>
         </div>
       </div>
@@ -722,233 +756,274 @@
       <!-- DASHBOARD VIEW -->
       <div id="dashboard-view" class="view active">
         <div class="view-content">
-          <div class="dash-greeting nl-rule-heavy">
+          <div class="dash-greeting-bar">
             <div>
               <h2 id="greeting-text">Good evening, User</h2>
               <p id="current-date" class="t-label">Thursday, May 22</p>
             </div>
-            <button type="button" id="quick-add-btn" class="btn btn-primary btn-sm" title="Log a meal" aria-label="Quick add meal">
-              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              Log Food
-            </button>
           </div>
 
-          <div class="dash-home-grid">
-            <!-- LEFT COLUMN (WIDE): Energy Hero + Split Calorie Bar + Day Summary Strip -->
-            <div class="dash-primary-col">
-              <section class="dash-energy-panel" aria-label="Daily Calorie Summary">
-                <div class="energy-header">
-                  <span class="t-label">Calories Remaining</span>
-                  <span id="calorie-budget-status" class="t-label">Daily Budget</span>
-                </div>
-
-                <div class="energy-hero-numeral">
-                  <span class="hero-kcal-value t-display" id="calories-remaining">2,200</span>
-                  <span class="hero-kcal-unit">kcal</span>
-                </div>
-
-                <div class="energy-ratio-line">
-                  <span><strong id="calories-consumed">0</strong> eaten</span>
-                  <span class="ratio-sep">/</span>
-                  <span><strong id="calories-target">2,200</strong> target kcal</span>
-                </div>
-
-                <div class="split-bar-wrap" aria-label="Calories by macronutrient source">
-                  <div class="split-bar-track">
-                    <div class="split-bar-seg protein" id="split-cal-protein" style="width: 0%;"></div>
-                    <div class="split-bar-seg carbs" id="split-cal-carbs" style="width: 0%;"></div>
-                    <div class="split-bar-seg fat" id="split-cal-fat" style="width: 0%;"></div>
+          <div class="dash-grid">
+            <!-- ROW 1 LEFT (8 COLS): Hero Calorie Ring + 3 Macro Cards + Quick Actions -->
+            <section class="surface-card is-liftable dash-hero-card dash-col-8" aria-label="Daily Calorie and Macro Summary">
+              <div class="dash-hero-top">
+                <div class="hero-ring-col">
+                  <div class="hero-ring-wrap">
+                    <svg class="hero-ring-svg" viewBox="0 0 216 216" aria-hidden="true">
+                      <circle class="hero-ring-track" cx="108" cy="108" r="92" />
+                      <circle class="hero-ring-progress" id="hero-calorie-ring-fill" cx="108" cy="108" r="92" stroke-dasharray="578.05" stroke-dashoffset="578.05" />
+                    </svg>
+                    <div class="hero-ring-center">
+                      <span class="hero-kcal-num t-num" id="calories-remaining">2,200</span>
+                      <span class="hero-kcal-unit-lbl" id="calorie-budget-status">kcal remaining</span>
+                    </div>
                   </div>
-                  <div class="split-bar-legend" id="split-cal-legend">
-                    <span class="legend-item"><span class="legend-swatch protein"></span>Protein <strong id="split-kcal-p">0</strong> kcal</span>
-                    <span class="legend-item"><span class="legend-swatch carbs"></span>Carbs <strong id="split-kcal-c">0</strong> kcal</span>
-                    <span class="legend-item"><span class="legend-swatch fat"></span>Fat <strong id="split-kcal-f">0</strong> kcal</span>
+                  <div class="hero-eaten-line">
+                    <span><strong id="calories-consumed">0</strong> eaten</span>
+                    <span>/</span>
+                    <span><strong id="calories-target">2,200</strong> kcal</span>
                   </div>
                 </div>
-              </section>
 
-              <div class="dash-stats-strip" aria-label="Activity summary">
-                <div class="dash-stat-cell">
-                  <span class="stat-value t-num" id="meals-logged-count">0</span>
-                  <span class="stat-label">Meals Today</span>
-                </div>
-                <div class="dash-stat-cell">
-                  <span class="stat-value t-num" id="dash-streak-count">0</span>
-                  <span class="stat-label">Day Streak</span>
-                </div>
-                <div class="dash-stat-cell">
-                  <span class="stat-value t-num" id="dash-badges-count">0</span>
-                  <span class="stat-label">Badges</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- RIGHT COLUMN: Macros Label Rows, Micros Label Rows, Segmented Hydration -->
-            <div class="dash-secondary-col">
-              <section class="nl-section" aria-label="Macronutrients">
-                <div class="nl-section-head">
-                  <h3>Macronutrients</h3>
-                  <span class="t-label">% Daily Value</span>
-                </div>
-                <div class="nl-label-rows">
-                  <div class="macro-label-row">
-                    <div class="macro-row-top">
-                      <span class="macro-row-name">Protein</span>
-                      <span class="macro-row-vals">
+                <div class="hero-macros-col">
+                  <div class="hero-macro-item protein">
+                    <div class="hero-macro-head">
+                      <span class="hero-macro-title"><span class="macro-dot protein"></span>Protein</span>
+                      <span class="hero-macro-stats">
                         <strong><span id="protein-consumed">0</span>g</strong>
-                        <span class="macro-row-target">/ <span id="protein-target">165</span>g</span>
-                        <span class="macro-row-pct" id="protein-pct">0%</span>
+                        <span class="hero-macro-target">/ <span id="protein-target">165</span>g</span>
+                        <span class="hero-macro-pct" id="protein-pct">0%</span>
                       </span>
                     </div>
-                    <div class="nl-meter"><div class="nl-meter-fill protein" id="protein-bar-fill" style="width: 0%;"></div></div>
+                    <div class="macro-bar-track"><div class="macro-bar-fill protein" id="protein-bar-fill" style="width: 0%;"></div></div>
                   </div>
 
-                  <div class="macro-label-row">
-                    <div class="macro-row-top">
-                      <span class="macro-row-name">Carbohydrates</span>
-                      <span class="macro-row-vals">
+                  <div class="hero-macro-item carbs">
+                    <div class="hero-macro-head">
+                      <span class="hero-macro-title"><span class="macro-dot carbs"></span>Carbs</span>
+                      <span class="hero-macro-stats">
                         <strong><span id="carbs-consumed">0</span>g</strong>
-                        <span class="macro-row-target">/ <span id="carbs-target">220</span>g</span>
-                        <span class="macro-row-pct" id="carbs-pct">0%</span>
+                        <span class="hero-macro-target">/ <span id="carbs-target">220</span>g</span>
+                        <span class="hero-macro-pct" id="carbs-pct">0%</span>
                       </span>
                     </div>
-                    <div class="nl-meter"><div class="nl-meter-fill carbs" id="carbs-bar-fill" style="width: 0%;"></div></div>
+                    <div class="macro-bar-track"><div class="macro-bar-fill carbs" id="carbs-bar-fill" style="width: 0%;"></div></div>
                   </div>
 
-                  <div class="macro-label-row">
-                    <div class="macro-row-top">
-                      <span class="macro-row-name">Total Fat</span>
-                      <span class="macro-row-vals">
+                  <div class="hero-macro-item fat">
+                    <div class="hero-macro-head">
+                      <span class="hero-macro-title"><span class="macro-dot fat"></span>Fat</span>
+                      <span class="hero-macro-stats">
                         <strong><span id="fat-consumed">0</span>g</strong>
-                        <span class="macro-row-target">/ <span id="fat-target">73</span>g</span>
-                        <span class="macro-row-pct" id="fat-pct">0%</span>
+                        <span class="hero-macro-target">/ <span id="fat-target">73</span>g</span>
+                        <span class="hero-macro-pct" id="fat-pct">0%</span>
                       </span>
                     </div>
-                    <div class="nl-meter"><div class="nl-meter-fill fats" id="fat-bar-fill" style="width: 0%;"></div></div>
+                    <div class="macro-bar-track"><div class="macro-bar-fill fat" id="fat-bar-fill" style="width: 0%;"></div></div>
                   </div>
-                </div>
-              </section>
 
-              <section class="nl-section" aria-label="Key Micronutrients">
-                <div class="nl-section-head">
-                  <h3>Micronutrients</h3>
-                  <span class="t-label">Daily Limits</span>
-                </div>
-                <div class="micro-label-rows">
-                  <div class="micro-item">
-                    <div class="micro-info">
-                      <span class="micro-label">Dietary Fiber</span>
-                      <span class="micro-val"><span id="fiber-consumed">0</span>g <span class="micro-target">/ <span id="fiber-target">28g</span></span></span>
+                  <div class="split-bar-wrap" aria-label="Calories by macronutrient source">
+                    <div class="split-bar-track">
+                      <div class="split-bar-seg protein" id="split-cal-protein" style="width: 0%;"></div>
+                      <div class="split-bar-seg carbs" id="split-cal-carbs" style="width: 0%;"></div>
+                      <div class="split-bar-seg fat" id="split-cal-fat" style="width: 0%;"></div>
                     </div>
-                    <div class="micro-bar-bg"><div class="micro-bar-fill fiber" id="fiber-bar-fill" style="width: 0%;"></div></div>
-                  </div>
-                  <div class="micro-item">
-                    <div class="micro-info">
-                      <span class="micro-label">Total Sugars</span>
-                      <span class="micro-val"><span id="sugar-consumed">0</span>g <span class="micro-target">/ <span id="sugar-target">&lt;50g</span></span></span>
-                    </div>
-                    <div class="micro-bar-bg"><div class="micro-bar-fill sugar" id="sugar-bar-fill" style="width: 0%;"></div></div>
-                  </div>
-                  <div class="micro-item">
-                    <div class="micro-info">
-                      <span class="micro-label">Sodium</span>
-                      <span class="micro-val"><span id="sodium-consumed">0</span>mg <span class="micro-target">/ <span id="sodium-target">&lt;2300mg</span></span></span>
-                    </div>
-                    <div class="micro-bar-bg"><div class="micro-bar-fill sodium" id="sodium-bar-fill" style="width: 0%;"></div></div>
-                  </div>
-                </div>
-              </section>
-
-              <section class="nl-section" aria-label="Hydration Tracker">
-                <div class="water-card-header">
-                  <div class="water-title">
-                    <div>
-                      <h3>Hydration</h3>
-                      <span class="water-subtitle"><span id="water-current">0</span> / <span id="water-goal-display">2,500</span> ml</span>
+                    <div class="split-bar-legend" id="split-cal-legend">
+                      <span class="legend-item"><span class="legend-swatch protein"></span><strong id="split-kcal-p">0</strong> kcal</span>
+                      <span class="legend-item"><span class="legend-swatch carbs"></span><strong id="split-kcal-c">0</strong> kcal</span>
+                      <span class="legend-item"><span class="legend-swatch fat"></span><strong id="split-kcal-f">0</strong> kcal</span>
                     </div>
                   </div>
-                  <div class="water-percent-badge" id="water-percent-badge">0%</div>
-                </div>
-
-                <div class="water-segments" id="water-segments" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Daily water intake"></div>
-                <div class="sr-only"><div id="water-progress-bar" style="width: 0%;"></div></div>
-
-                <div class="water-quick-actions">
-                  <button class="water-btn" data-ml="250" title="Add 1 Glass (250ml)">+250 ml</button>
-                  <button class="water-btn" data-ml="500" title="Add 1 Bottle (500ml)">+500 ml</button>
-                  <button class="water-btn" data-ml="750" title="Add 750ml">+750 ml</button>
-                  <button class="water-btn btn-icon-only" id="water-custom-btn" title="Add Custom Amount" aria-label="Add custom water amount">
-                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                      <path d="M12 5v14M5 12h14" />
-                    </svg>
-                  </button>
-                  <button class="water-btn btn-icon-only water-reset-btn" id="water-reset-btn" title="Reset Today's Water" aria-label="Reset today's water intake">
-                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />
-                    </svg>
-                  </button>
-                </div>
-              </section>
-            </div>
-          </div>
-
-          <div class="dash-bottom-grid">
-            <section class="dash-meals-preview">
-              <div class="section-header">
-                <h3>Today's Meals</h3>
-                <button class="btn btn-ghost btn-sm" id="dash-view-diary-btn">View All</button>
-              </div>
-              <div id="dash-meals-list" class="dash-meals-list">
-                <div class="empty-state-mini">
-                  <p>No meals logged yet. Tap + to add your first meal.</p>
                 </div>
               </div>
 
-              <div class="dash-custom-macros-section">
-                <div class="section-header">
-                  <h3>Custom Macro Targets</h3>
-                  <button class="btn btn-ghost btn-sm" id="dash-edit-macros-btn">
+              <div class="dash-hero-actions">
+                <button type="button" id="quick-add-btn" class="btn btn-primary" title="Log a meal" aria-label="Log food">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  Log food
+                </button>
+                <div class="dash-quick-group">
+                  <button type="button" id="dash-scan-photo-btn" class="btn btn-ghost btn-sm dash-quick-btn">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                      <path d="M4 7h4l2-2h4l2 2h4v12H4V7z" />
+                      <circle cx="12" cy="13" r="3" />
+                    </svg>
+                    Scan photo
+                  </button>
+                  <button type="button" id="dash-scan-barcode-btn" class="btn btn-ghost btn-sm dash-quick-btn">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                      <path d="M4 6v12M8 6v12M12 6v12M16 6v12M20 6v12" />
+                    </svg>
+                    Scan barcode
+                  </button>
+                  <button type="button" id="dash-quick-manual-btn" class="btn btn-ghost btn-sm dash-quick-btn">
                     <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                       <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
                     </svg>
-                    Edit
-                  </button>
-                </div>
-                <div id="custom-macros-form" class="custom-macros-form hidden">
-                  <div class="custom-macros-grid">
-                    <div class="input-group">
-                      <label for="custom-calories">Calories (kcal)</label>
-                      <input type="number" id="custom-calories" class="input-field" placeholder="2000" min="800" max="8000" />
-                    </div>
-                    <div class="input-group">
-                      <label for="custom-protein">Protein (g)</label>
-                      <input type="number" id="custom-protein" class="input-field" placeholder="150" min="0" max="500" />
-                    </div>
-                    <div class="input-group">
-                      <label for="custom-carbs">Carbs (g)</label>
-                      <input type="number" id="custom-carbs" class="input-field" placeholder="200" min="0" max="800" />
-                    </div>
-                    <div class="input-group">
-                      <label for="custom-fat">Fat (g)</label>
-                      <input type="number" id="custom-fat" class="input-field" placeholder="65" min="0" max="300" />
-                    </div>
-                  </div>
-                  <button id="custom-macros-save-btn" class="btn btn-secondary btn-full">
-                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                      <path d="M5 13l4 4L19 7" />
-                    </svg>
-                    Save Custom Macros
+                    Quick add
                   </button>
                 </div>
               </div>
             </section>
 
-            <section class="dash-mini-trend-section" aria-label="7-Day Calorie Trend">
+            <!-- ROW 1 RIGHT (4 COLS): Hydration Card with water.webp Photo -->
+            <section class="surface-card is-liftable dash-water-card dash-col-4" aria-label="Hydration Tracker">
+              <div class="water-card-header">
+                <div class="water-title-group">
+                  <picture>
+                    <source srcset="assets/photos/water.webp" type="image/webp" />
+                    <img src="assets/photos/water.jpg" alt="Glass of water" width="48" height="48" loading="lazy" class="water-photo-thumb" />
+                  </picture>
+                  <div>
+                    <h3>Hydration</h3>
+                    <span class="water-subtitle"><strong><span id="water-current">0</span></strong> / <span id="water-goal-display">2,500</span> ml</span>
+                  </div>
+                </div>
+                <div class="water-percent-badge" id="water-percent-badge">0%</div>
+              </div>
+
+              <div class="water-segments" id="water-segments" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Daily water intake"></div>
+              <div class="sr-only"><div id="water-progress-bar" style="width: 0%;"></div></div>
+
+              <div class="water-quick-actions">
+                <button class="water-btn" data-ml="250" title="Add 250ml">+250</button>
+                <button class="water-btn" data-ml="500" title="Add 500ml">+500</button>
+                <button class="water-btn" data-ml="750" title="Add 750ml">+750</button>
+                <button class="water-btn" id="water-custom-btn" title="Add Custom Amount" aria-label="Add custom water amount">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+                <button class="water-btn water-reset-btn" id="water-reset-btn" title="Reset Today's Water" aria-label="Reset today's water intake">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />
+                  </svg>
+                </button>
+              </div>
+            </section>
+
+            <!-- ROW 2 LEFT (6 COLS): Micronutrients & Custom Macro Targets -->
+            <section class="surface-card is-liftable dash-col-6" aria-label="Micronutrients">
               <div class="section-header">
-                <h3>7-Day Trend</h3>
-                <span class="t-label" id="dash-trend-avg">Target / Day</span>
+                <h3>Micronutrients</h3>
+                <span class="t-label">Daily goals &amp; limits</span>
+              </div>
+              <div class="micro-label-rows">
+                <div class="micro-item">
+                  <div class="micro-info">
+                    <span class="micro-label">Dietary Fiber</span>
+                    <span class="micro-val"><span id="fiber-consumed">0</span>g <span class="micro-target">/ <span id="fiber-target">28g</span></span></span>
+                  </div>
+                  <div class="micro-bar-bg"><div class="micro-bar-fill fiber" id="fiber-bar-fill" style="width: 0%;"></div></div>
+                </div>
+                <div class="micro-item">
+                  <div class="micro-info">
+                    <span class="micro-label">Total Sugars</span>
+                    <span class="micro-val"><span id="sugar-consumed">0</span>g <span class="micro-target">/ <span id="sugar-target">&lt;50g</span></span></span>
+                  </div>
+                  <div class="micro-bar-bg"><div class="micro-bar-fill sugar" id="sugar-bar-fill" style="width: 0%;"></div></div>
+                </div>
+                <div class="micro-item">
+                  <div class="micro-info">
+                    <span class="micro-label">Sodium</span>
+                    <span class="micro-val"><span id="sodium-consumed">0</span>mg <span class="micro-target">/ <span id="sodium-target">&lt;2300mg</span></span></span>
+                  </div>
+                  <div class="micro-bar-bg"><div class="micro-bar-fill sodium" id="sodium-bar-fill" style="width: 0%;"></div></div>
+                </div>
+              </div>
+
+              <div class="dash-custom-macros-section">
+                <div class="section-header" style="margin-bottom:0;">
+                  <span class="t-label" style="font-weight:600;color:var(--ink);">Custom macro targets</span>
+                  <button class="btn btn-ghost btn-sm" id="dash-edit-macros-btn">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                      <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                    </svg>
+                    Edit targets
+                  </button>
+                </div>
+                <div id="custom-macros-form" class="custom-macros-form hidden">
+                  <div class="custom-macros-grid">
+                    <div>
+                      <label for="custom-calories">Calories (kcal)</label>
+                      <input type="number" id="custom-calories" placeholder="2000" min="800" max="8000" />
+                    </div>
+                    <div>
+                      <label for="custom-protein">Protein (g)</label>
+                      <input type="number" id="custom-protein" placeholder="150" min="0" max="500" />
+                    </div>
+                    <div>
+                      <label for="custom-carbs">Carbs (g)</label>
+                      <input type="number" id="custom-carbs" placeholder="200" min="0" max="800" />
+                    </div>
+                    <div>
+                      <label for="custom-fat">Fat (g)</label>
+                      <input type="number" id="custom-fat" placeholder="65" min="0" max="300" />
+                    </div>
+                  </div>
+                  <button id="custom-macros-save-btn" class="btn btn-primary btn-full">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                      <path d="M5 13l4 4L19 7" />
+                    </svg>
+                    Save targets
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- ROW 2 RIGHT (6 COLS): Streak & Activity Card -->
+            <section class="surface-card is-liftable dash-streak-card dash-col-6" aria-label="Streak and Daily Summary">
+              <div class="section-header" style="margin-bottom:0;">
+                <h3>Consistency</h3>
+                <button type="button" class="btn btn-ghost btn-sm" id="dash-view-badges-btn">View badges</button>
+              </div>
+              <div class="dash-streak-hero">
+                <div class="streak-emblem" aria-hidden="true">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M12 3c2.2 3.2 5.5 5.8 5.5 10.5a5.5 5.5 0 1 1-11 0c0-3 1.5-5.2 3-7 .4 1.7 1.6 2.5 2.5 2.5V3z" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="streak-big-num"><span id="dash-streak-hero-num">0</span> <span id="dash-streak-hero-unit">days</span></div>
+                  <span class="t-label">Active logging streak</span>
+                </div>
+              </div>
+              <div class="dash-stats-trio">
+                <div class="dash-stat-box">
+                  <span class="stat-value t-num" id="meals-logged-count">0</span>
+                  <span class="stat-label">Meals today</span>
+                </div>
+                <div class="dash-stat-box">
+                  <span class="stat-value t-num" id="dash-streak-count">0</span>
+                  <span class="stat-label">Day streak</span>
+                </div>
+                <div class="dash-stat-box">
+                  <span class="stat-value t-num" id="dash-badges-count">0</span>
+                  <span class="stat-label">Badges won</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- ROW 3 LEFT (7 COLS): Today's Meals with Photo Thumbnails -->
+            <section class="surface-card is-liftable dash-col-7" aria-label="Today's Meals">
+              <div class="section-header">
+                <h3>Today's meals</h3>
+                <button class="btn btn-ghost btn-sm" id="dash-view-diary-btn">Open diary</button>
+              </div>
+              <div id="dash-meals-list" class="dash-meals-list">
+                <div class="empty-state-mini">
+                  <p>No meals logged yet today. Use Log food above to add your first meal.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- ROW 3 RIGHT (5 COLS): 7-Day Mini Calorie Bar Chart -->
+            <section class="surface-card is-liftable dash-col-5" aria-label="7-Day Calorie Trend">
+              <div class="section-header">
+                <h3>Last 7 days</h3>
+                <span class="t-label" id="dash-trend-avg">Target / day</span>
               </div>
               <div id="dash-mini-trend" class="dash-mini-trend"></div>
             </section>
@@ -959,96 +1034,149 @@
       <!-- DIARY VIEW -->
       <div id="diary-view" class="view">
         <div class="view-content">
-          <div class="diary-header nl-rule-heavy">
-            <button id="diary-prev-btn" class="icon-btn" aria-label="Previous day">
-              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-            <h2 id="diary-date" class="diary-date-heading">Today, May 22</h2>
-            <button id="diary-next-btn" class="icon-btn" aria-label="Next day">
-              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
+          <div class="surface-card diary-top-card">
+            <div class="diary-header">
+              <button id="diary-prev-btn" class="icon-btn" aria-label="Previous day">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <h2 id="diary-date" class="diary-date-heading">Today, May 22</h2>
+              <button id="diary-next-btn" class="icon-btn" aria-label="Next day">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+            <div id="diary-week-strip" class="diary-week-strip" aria-label="Week calendar strip"></div>
           </div>
 
-          <div class="diary-totals" aria-label="Daily nutrition totals">
-            <div class="diary-total-item calories">
-              <span class="dt-value t-num" id="diary-total-calories">0</span>
-              <span class="dt-label">kcal</span>
+          <section class="surface-card diary-totals-card" aria-label="Daily nutrition totals">
+            <div class="diary-totals-main">
+              <div class="diary-ring-box">
+                <div class="diary-mini-ring-wrap">
+                  <svg class="diary-mini-ring-svg" viewBox="0 0 84 84" aria-hidden="true">
+                    <circle class="diary-mini-ring-track" cx="42" cy="42" r="35" />
+                    <circle class="diary-mini-ring-fill" id="diary-ring-fill" cx="42" cy="42" r="35" stroke-dasharray="219.91" stroke-dashoffset="219.91" />
+                  </svg>
+                </div>
+                <div class="diary-ring-text">
+                  <span class="dt-kcal-big t-num"><span id="diary-total-calories">0</span> kcal</span>
+                  <span class="dt-kcal-sub">of <span id="diary-target-calories">2,200</span> kcal target</span>
+                </div>
+              </div>
+
+              <div class="diary-macro-bars-grid">
+                <div class="diary-macro-col">
+                  <div class="diary-macro-col-top">
+                    <span class="dt-name">Protein</span>
+                    <span class="dt-val macro-tag-p"><span id="diary-total-protein">0</span>g</span>
+                  </div>
+                  <div class="macro-bar-track"><div class="macro-bar-fill protein" id="diary-bar-protein" style="width:0%;"></div></div>
+                </div>
+                <div class="diary-macro-col">
+                  <div class="diary-macro-col-top">
+                    <span class="dt-name">Carbs</span>
+                    <span class="dt-val macro-tag-c"><span id="diary-total-carbs">0</span>g</span>
+                  </div>
+                  <div class="macro-bar-track"><div class="macro-bar-fill carbs" id="diary-bar-carbs" style="width:0%;"></div></div>
+                </div>
+                <div class="diary-macro-col">
+                  <div class="diary-macro-col-top">
+                    <span class="dt-name">Fat</span>
+                    <span class="dt-val macro-tag-f"><span id="diary-total-fat">0</span>g</span>
+                  </div>
+                  <div class="macro-bar-track"><div class="macro-bar-fill fat" id="diary-bar-fat" style="width:0%;"></div></div>
+                </div>
+              </div>
             </div>
-            <div class="diary-total-sep" aria-hidden="true"></div>
-            <div class="diary-total-item protein">
-              <span class="dt-value t-num" id="diary-total-protein">0</span>
-              <span class="dt-label">Protein (g)</span>
+
+            <div class="diary-micros-strip">
+              <span>Fiber: <strong id="diary-total-fiber">0g</strong></span>
+              <span>Sugar: <strong id="diary-total-sugar">0g</strong></span>
+              <span>Sodium: <strong id="diary-total-sodium">0mg</strong></span>
             </div>
-            <div class="diary-total-item carbs">
-              <span class="dt-value t-num" id="diary-total-carbs">0</span>
-              <span class="dt-label">Carbs (g)</span>
+          </section>
+
+          <section class="frequent-section" aria-label="Recently logged foods">
+            <div class="section-header">
+              <h3>Recently logged</h3>
+              <span class="t-label">Tap + Add for instant logging</span>
             </div>
-            <div class="diary-total-item fats">
-              <span class="dt-value t-num" id="diary-total-fat">0</span>
-              <span class="dt-label">Fats (g)</span>
+            <div id="recent-foods" class="frequent-foods-list">
+              <p class="empty-hint">Foods you log will appear here as chips for one-tap re-adding.</p>
             </div>
-            <div class="diary-total-sep" aria-hidden="true"></div>
-            <div class="diary-total-item fiber" title="Fiber">
-              <span class="dt-value t-num" id="diary-total-fiber">0</span>
-              <span class="dt-label">Fiber</span>
-            </div>
-            <div class="diary-total-item sugar" title="Sugar">
-              <span class="dt-value t-num" id="diary-total-sugar">0</span>
-              <span class="dt-label">Sugar</span>
-            </div>
-            <div class="diary-total-item sodium" title="Sodium">
-              <span class="dt-value t-num" id="diary-total-sodium">0</span>
-              <span class="dt-label">Sodium</span>
-            </div>
-          </div>
+          </section>
 
           <div class="diary-meals">
             <section class="meal-group" id="diary-breakfast" aria-label="Breakfast">
               <div class="meal-group-header">
-                <h3 class="meal-group-heading">Breakfast</h3>
-                <button type="button" class="meal-add-btn" data-meal="breakfast" aria-label="Add breakfast item">+ Add food</button>
+                <div class="meal-header-left">
+                  <picture>
+                    <source srcset="assets/photos/breakfast.webp" type="image/webp" />
+                    <img src="assets/photos/breakfast.jpg" alt="Breakfast" width="40" height="40" loading="lazy" class="meal-header-photo" />
+                  </picture>
+                  <div>
+                    <h3 class="meal-group-heading">Breakfast</h3>
+                    <span class="meal-group-kcal" id="diary-kcal-breakfast">0 kcal</span>
+                  </div>
+                </div>
+                <button type="button" class="meal-add-btn" data-meal="breakfast" aria-label="Add breakfast item">+ Add</button>
               </div>
               <div class="meal-group-items" data-meal="breakfast"></div>
             </section>
 
             <section class="meal-group" id="diary-lunch" aria-label="Lunch">
               <div class="meal-group-header">
-                <h3 class="meal-group-heading">Lunch</h3>
-                <button type="button" class="meal-add-btn" data-meal="lunch" aria-label="Add lunch item">+ Add food</button>
+                <div class="meal-header-left">
+                  <picture>
+                    <source srcset="assets/photos/lunch.webp" type="image/webp" />
+                    <img src="assets/photos/lunch.jpg" alt="Lunch" width="40" height="40" loading="lazy" class="meal-header-photo" />
+                  </picture>
+                  <div>
+                    <h3 class="meal-group-heading">Lunch</h3>
+                    <span class="meal-group-kcal" id="diary-kcal-lunch">0 kcal</span>
+                  </div>
+                </div>
+                <button type="button" class="meal-add-btn" data-meal="lunch" aria-label="Add lunch item">+ Add</button>
               </div>
               <div class="meal-group-items" data-meal="lunch"></div>
             </section>
 
             <section class="meal-group" id="diary-dinner" aria-label="Dinner">
               <div class="meal-group-header">
-                <h3 class="meal-group-heading">Dinner</h3>
-                <button type="button" class="meal-add-btn" data-meal="dinner" aria-label="Add dinner item">+ Add food</button>
+                <div class="meal-header-left">
+                  <picture>
+                    <source srcset="assets/photos/dinner.webp" type="image/webp" />
+                    <img src="assets/photos/dinner.jpg" alt="Dinner" width="40" height="40" loading="lazy" class="meal-header-photo" />
+                  </picture>
+                  <div>
+                    <h3 class="meal-group-heading">Dinner</h3>
+                    <span class="meal-group-kcal" id="diary-kcal-dinner">0 kcal</span>
+                  </div>
+                </div>
+                <button type="button" class="meal-add-btn" data-meal="dinner" aria-label="Add dinner item">+ Add</button>
               </div>
               <div class="meal-group-items" data-meal="dinner"></div>
             </section>
 
             <section class="meal-group" id="diary-snacks" aria-label="Snacks">
               <div class="meal-group-header">
-                <h3 class="meal-group-heading">Snacks</h3>
-                <button type="button" class="meal-add-btn" data-meal="snacks" aria-label="Add snack item">+ Add food</button>
+                <div class="meal-header-left">
+                  <picture>
+                    <source srcset="assets/photos/snack.webp" type="image/webp" />
+                    <img src="assets/photos/snack.jpg" alt="Snacks" width="40" height="40" loading="lazy" class="meal-header-photo" />
+                  </picture>
+                  <div>
+                    <h3 class="meal-group-heading">Snacks</h3>
+                    <span class="meal-group-kcal" id="diary-kcal-snacks">0 kcal</span>
+                  </div>
+                </div>
+                <button type="button" class="meal-add-btn" data-meal="snacks" aria-label="Add snack item">+ Add</button>
               </div>
               <div class="meal-group-items" data-meal="snacks"></div>
             </section>
           </div>
-
-          <section class="frequent-section" aria-label="Recently logged foods">
-            <div class="section-header">
-              <h3>Recently Logged</h3>
-              <span class="t-label">One-tap re-add</span>
-            </div>
-            <div id="recent-foods" class="frequent-foods-list">
-              <p class="empty-hint">Your recently logged foods will appear here.</p>
-            </div>
-          </section>
 
           <div id="recent-detail-modal" class="modal-dialog hidden">
             <div class="modal-dialog-card">
@@ -1073,17 +1201,17 @@
       <!-- ANALYTICS VIEW -->
       <div id="analytics-view" class="view">
         <div class="view-content">
-          <div class="analytics-header nl-rule-heavy">
+          <div class="analytics-header">
             <div>
-              <h2>Analytics</h2>
-              <p>Weekly energy intake, protein consistency, and body weight trend</p>
+              <h2>Progress &amp; analytics</h2>
+              <p>Weekly energy intake, protein average, and body weight trend</p>
             </div>
             <div class="analytics-actions">
               <button id="export-report-btn" class="btn btn-secondary btn-sm" title="Export nutrition and progress reports">
                 <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                   <path d="M12 3v12M7 10l5 5 5-5M4 20h16" />
                 </svg>
-                Export Report
+                Export options
               </button>
             </div>
           </div>
@@ -1091,7 +1219,7 @@
           <div id="export-report-modal" class="modal-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
             <div class="modal-dialog-card">
               <div class="modal-header">
-                <h3 id="export-modal-title">Export Report</h3>
+                <h3 id="export-modal-title">Export report</h3>
                 <button id="export-modal-close" class="modal-close-btn" aria-label="Close export modal">
                   <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                     <path d="M18 6L6 18M6 6l12 12" />
@@ -1104,11 +1232,11 @@
                 </p>
 
                 <div class="input-group export-range-group">
-                  <label for="export-range-select">Select Time Range</label>
+                  <label for="export-range-select">Time range</label>
                   <select id="export-range-select" class="input-field">
-                    <option value="7" selected>Past 7 Days</option>
-                    <option value="30">Past 30 Days</option>
-                    <option value="all">All-Time History</option>
+                    <option value="7" selected>Past 7 days</option>
+                    <option value="30">Past 30 days</option>
+                    <option value="all">All-time history</option>
                   </select>
                 </div>
 
@@ -1126,19 +1254,19 @@
 
           <div class="analytics-summary-strip" aria-label="7-day summary averages">
             <div class="analytics-stat-cell">
-              <span class="astat-label">Avg Calories</span>
+              <span class="astat-label">Average calories</span>
               <span class="astat-value t-num" id="avg-calories">--</span>
               <span class="astat-change" id="avg-cal-change">Last 7 logged days</span>
             </div>
             <div class="analytics-stat-cell">
-              <span class="astat-label">Avg Protein</span>
+              <span class="astat-label">Average protein</span>
               <span class="astat-value t-num" id="avg-protein">--</span>
               <span class="astat-change" id="avg-prot-change">Daily target delta</span>
             </div>
             <div class="analytics-stat-cell">
-              <span class="astat-label">Consistency</span>
+              <span class="astat-label">Weight &amp; consistency</span>
               <span class="astat-value t-num" id="consistency-score">--</span>
-              <span class="astat-change" id="consistency-detail">Within 15% of target</span>
+              <span class="astat-change" id="consistency-detail">No weigh-ins logged yet</span>
             </div>
           </div>
 
@@ -1146,8 +1274,8 @@
             <section class="chart-section" aria-label="Daily Calories Chart">
               <div class="chart-section-head">
                 <div>
-                  <h3>Daily Calories</h3>
-                  <span class="chart-subtitle">Consumed vs dashed daily target, past 7 days</span>
+                  <h3>Daily calories</h3>
+                  <span class="chart-subtitle">Consumed bars vs dashed target over 7 days</span>
                 </div>
               </div>
               <div class="chart-wrapper">
@@ -1158,8 +1286,8 @@
             <section class="chart-section" aria-label="Weight Trend Chart">
               <div class="chart-section-head">
                 <div>
-                  <h3>Weight Trend</h3>
-                  <span class="chart-subtitle" id="weight-chart-subtitle">Log your weight to track changes</span>
+                  <h3>Weight trend</h3>
+                  <span class="chart-subtitle" id="weight-chart-subtitle">Log your weight below to see a trend</span>
                 </div>
                 <div class="chart-period-toggle">
                   <button type="button" class="period-btn active" id="weight-period-7">7D</button>
@@ -1170,17 +1298,33 @@
                 <canvas id="weight-chart-canvas"></canvas>
                 <div id="weight-empty-state" class="chart-empty-state hidden">
                   <p>Log your weight to see a trend.</p>
-                  <button type="button" id="weight-empty-focus-btn" class="btn btn-ghost btn-sm">Log weight</button>
+                  <button type="button" id="weight-empty-focus-btn" class="btn btn-secondary btn-sm">Enter today's weight</button>
                 </div>
               </div>
               <div class="weight-log-form">
                 <div class="input-group input-inline">
                   <input type="number" id="weight-input" class="input-field" placeholder="Enter weight (kg)" aria-label="Body weight" step="0.1" min="20" max="660" />
-                  <button id="weight-log-btn" class="btn btn-primary btn-sm">Log Weight</button>
+                  <button id="weight-log-btn" class="btn btn-primary btn-sm">Log weight</button>
                 </div>
               </div>
             </section>
           </div>
+
+          <section class="surface-card export-inline-card" aria-label="Export Nutrition Data">
+            <div class="export-inline-info">
+              <h3>Export nutrition report</h3>
+              <p>Save a clean spreadsheet (CSV) or formatted summary report (PDF) of your logs.</p>
+            </div>
+            <div class="export-inline-controls">
+              <select id="inline-export-range" aria-label="Export date range">
+                <option value="7" selected>Past 7 days</option>
+                <option value="30">Past 30 days</option>
+                <option value="all">All-time</option>
+              </select>
+              <button type="button" id="inline-export-csv-btn" class="btn btn-secondary btn-sm">Export CSV</button>
+              <button type="button" id="inline-export-pdf-btn" class="btn btn-primary btn-sm">Export PDF</button>
+            </div>
+          </section>
 
           <section id="goals-settings-section" class="goals-settings-section" aria-label="Recalculate Goals and Units">
             <div class="chart-section-head">
@@ -1276,10 +1420,10 @@
       <!-- ACHIEVEMENTS VIEW -->
       <div id="achievements-view" class="view">
         <div class="view-content">
-          <div class="achievements-header nl-rule-heavy">
+          <div class="achievements-header">
             <div>
-              <h2>Badges &amp; Streaks</h2>
-              <p>Daily logging consistency and milestone stamps</p>
+              <h2>Badges &amp; streaks</h2>
+              <p>Daily logging consistency and unlocked milestones</p>
             </div>
           </div>
 
@@ -1288,7 +1432,7 @@
               <div class="streak-numeral-wrap">
                 <span class="streak-count t-display" id="streak-display">0</span>
                 <div class="streak-meta">
-                  <span class="streak-label">Day Streak</span>
+                  <span class="streak-label">Day streak</span>
                   <p class="streak-message" id="streak-message">Log a meal to start your streak.</p>
                 </div>
               </div>
@@ -1298,8 +1442,8 @@
 
           <section class="badges-section" aria-label="Milestone badges">
             <div class="section-header">
-              <h3>Milestone Stamps</h3>
-              <span class="t-label" id="badges-unlocked-summary">0 / 12 Unlocked</span>
+              <h3>Milestones</h3>
+              <span class="t-label" id="badges-unlocked-summary">0 / 12 unlocked</span>
             </div>
             <div id="badges-grid" class="badges-grid"></div>
           </section>
@@ -1654,6 +1798,14 @@
     </div>
 
     <nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <svg class="svg-icon" style="width:26px;height:26px;" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="1.75" />
+          <circle cx="14" cy="14" r="6.5" stroke="currentColor" stroke-width="1.75" />
+          <circle cx="14" cy="14" r="2.4" fill="var(--accent)" />
+        </svg>
+        <span class="header-title">Macro<span class="accent">Lens</span></span>
+      </div>
       <button class="nav-item active" id="nav-dashboard" data-view="dashboard">
         <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
           <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z" />
@@ -1686,6 +1838,10 @@
         </svg>
         <span>Badges</span>
       </button>
+      <div class="sidebar-footer">
+        <strong id="sidebar-user-name" style="color:var(--ink);font-size:0.86rem;">Account</strong>
+        <span id="sidebar-user-email" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Signed in</span>
+      </div>
     </nav>
   </section>
 

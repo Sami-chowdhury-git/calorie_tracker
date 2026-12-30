@@ -70,9 +70,14 @@
     updateAccountHeader(user, profile) {
       const nameEl = document.getElementById('header-user-name');
       const emailEl = document.getElementById('account-menu-email');
+      const sideNameEl = document.getElementById('sidebar-user-name');
+      const sideEmailEl = document.getElementById('sidebar-user-email');
       const fullName = this._formatDisplayName(user?.name || profile?.name || 'Account');
+      const emailText = user?.email || 'Account settings';
       if (nameEl) nameEl.textContent = fullName;
-      if (emailEl) emailEl.textContent = user?.email || 'Account settings';
+      if (emailEl) emailEl.textContent = emailText;
+      if (sideNameEl) sideNameEl.textContent = fullName;
+      if (sideEmailEl) sideEmailEl.textContent = emailText;
     },
 
     bindAccountMenu() {

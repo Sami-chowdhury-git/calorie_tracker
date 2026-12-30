@@ -1,259 +1,327 @@
 /* ==========================================================================
-   MacroLens — Phase 4 Nutrition-Label Analytics & Goals View
+   MacroLens — Analytics, Charts, Export Card & Goals Settings
    ========================================================================== */
 
 .analytics-header {
-  margin-top: 76px;
-  padding: 16px 0 18px;
   display: flex;
-  justify-content: space-between;
   align-items: flex-end;
-  gap: 16px;
+  justify-content: space-between;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--rule-hairline);
-}
-
-@media (min-width: 1024px) {
-  .analytics-header {
-    margin-top: 24px;
-  }
-}
-
-.analytics-header h2 {
-  font-variation-settings: 'wdth' 76;
-  font-size: clamp(1.5rem, 2.8vw, 2.2rem);
-  font-weight: 900;
+  gap: 14px;
+  margin-bottom: 20px;
 }
 
 .analytics-header p {
+  font-size: 0.9rem;
   color: var(--ink-muted);
-  font-size: 0.86rem;
-  margin-top: 4px;
+  margin-top: 3px;
 }
 
-/* ---------- 3 Big Stat Numerals Separated by Vertical Rules ---------- */
+/* ---------- Three Stat Cards ---------- */
 
 .analytics-summary-strip {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 4px solid var(--rule);
-  border-bottom: 4px solid var(--rule);
-  margin: 20px 0 28px;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+@media (min-width: 680px) {
+  .analytics-summary-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
 }
 
 .analytics-stat-cell {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   padding: 18px 20px;
-  border-right: 1px solid var(--rule-hairline);
   display: flex;
   flex-direction: column;
   gap: 6px;
+  transition: transform var(--dur-ui) var(--ease), box-shadow var(--dur-ui) var(--ease);
 }
 
-.analytics-stat-cell:first-child {
-  padding-left: 0;
-}
-
-.analytics-stat-cell:last-child {
-  border-right: none;
-  padding-right: 0;
+@media (hover: hover) and (pointer: fine) {
+  .analytics-stat-cell:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+  }
 }
 
 .astat-label {
-  font-family: var(--font-sans);
-  font-variation-settings: 'wdth' 85;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--ink-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  font-weight: 700;
 }
 
 .astat-value {
-  font-family: var(--font-sans);
-  font-variation-settings: 'wdth' 68;
-  font-size: clamp(1.85rem, 3.2vw, 2.75rem);
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  line-height: 0.95;
+  font-size: clamp(1.65rem, 2.8vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .astat-change {
-  font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
   color: var(--ink-muted);
 }
 
-/* ---------- Charts Grid (Rule-Opened Sections, Zero Boxes) ---------- */
+/* ---------- Charts Grid ---------- */
 
 .analytics-charts-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 28px;
-  margin-bottom: 32px;
+  gap: 18px;
+  margin-bottom: 20px;
 }
 
 @media (min-width: 1024px) {
   .analytics-charts-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 36px;
+    gap: 20px;
   }
 }
 
 .chart-section {
-  border-top: 4px solid var(--rule);
-  padding-top: 12px;
-  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .chart-section-head {
   display: flex;
-  justify-content: space-between;
   align-items: flex-start;
+  justify-content: space-between;
   gap: 12px;
-  padding-bottom: 10px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid var(--rule-hairline);
-}
-
-.chart-section-head h3 {
-  font-variation-settings: 'wdth' 82;
-  font-size: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .chart-subtitle {
-  font-size: 0.78rem;
-  color: var(--ink-muted);
   display: block;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
   margin-top: 2px;
+}
+
+/* 7D / 30D Segmented Toggle */
+.chart-period-toggle {
+  display: inline-flex;
+  background: var(--surface-2);
+  border-radius: var(--radius-btn);
+  padding: 3px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.period-btn {
+  min-width: 48px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: background-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease);
+}
+
+.period-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(17, 17, 17, 0.08);
 }
 
 .chart-wrapper {
   position: relative;
-  height: 230px;
+  height: 236px;
   width: 100%;
 }
 
 .chart-empty-state {
   position: absolute;
   inset: 0;
+  background: var(--bg);
+  border: 1px dashed var(--hairline-strong);
+  border-radius: var(--radius-btn);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  background: var(--bg);
-  border-top: 1px dashed var(--rule-mid);
-  border-bottom: 1px dashed var(--rule-mid);
-  text-align: center;
+  gap: 10px;
   padding: 20px;
+  text-align: center;
 }
 
 .chart-empty-state p {
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-size: 0.9rem;
   color: var(--ink-muted);
-}
-
-.chart-period-toggle {
-  display: flex;
-  gap: 2px;
-  background: var(--surface-2);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-md);
-  padding: 2px;
-}
-
-.period-btn {
-  padding: 6px 12px;
-  min-height: 36px;
-  border-radius: var(--radius-sm);
-  font-size: 0.75rem;
-  font-weight: 800;
-  background: transparent;
-  border: none;
-  color: var(--ink);
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease);
-}
-
-.period-btn.active {
-  background: var(--ink);
-  color: var(--bg);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .period-btn:hover:not(.active) {
-    background: var(--surface);
-  }
 }
 
 .weight-log-form {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--rule-hairline);
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
 }
 
-/* ---------- Profile, Units & Targets Section ---------- */
-
-.goals-settings-section {
-  border-top: 8px solid var(--rule);
-  padding-top: 14px;
-  margin-top: 12px;
-}
-
-.ft-in-split {
+.input-inline {
   display: flex;
-  gap: 8px;
+  flex-direction: row;
+  gap: 10px;
+  align-items: stretch;
 }
 
-.ft-in-item {
+.input-inline input {
   flex: 1;
+  min-width: 0;
 }
 
-.apply-goals-btn {
-  margin-top: 12px;
+/* ---------- Export Card & Export Modal ---------- */
+
+.export-inline-card {
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-/* ---------- Export Modal Internals ---------- */
+.export-inline-info p {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+
+.export-inline-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.export-inline-controls select {
+  width: auto;
+  min-width: 148px;
+}
 
 .export-modal-body {
-  padding: 4px 0;
+  padding: 20px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .export-modal-copy {
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   color: var(--ink-muted);
-  margin-bottom: 16px;
-  line-height: 1.5;
-}
-
-.export-range-group {
-  margin-bottom: 18px;
 }
 
 .export-actions-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
 
-@media (max-width: 640px) {
-  .analytics-summary-strip {
-    grid-template-columns: 1fr;
+/* ---------- Profile, Units & Targets Card ---------- */
+
+.goals-settings-section {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 22px 24px;
+}
+
+.goals-form {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.goals-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 680px) {
+  .goals-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .analytics-stat-cell {
-    padding: 12px 0;
-    border-right: none;
-    border-bottom: 1px solid var(--rule-hairline);
+  .goals-form-grid .full-width {
+    grid-column: 1 / -1;
   }
-  .analytics-stat-cell:last-child {
-    border-bottom: none;
-  }
-  .chart-wrapper {
-    height: 195px;
-  }
+}
+
+.ft-in-split {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.ft-in-item {
+  align-items: center;
+}
+
+.unit-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  min-height: 48px;
+  border-radius: var(--radius-input);
+  background: var(--surface-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+#recalc-result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.recalc-macros-display {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.recalc-macro-item {
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-btn);
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.recalc-macro-val {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.recalc-macro-item.protein .recalc-macro-val { color: var(--protein-ink); }
+.recalc-macro-item.carbs .recalc-macro-val { color: var(--carbs-ink); }
+.recalc-macro-item.fats .recalc-macro-val { color: var(--fat-ink); }
+
+.recalc-macro-label {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
 }

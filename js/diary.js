@@ -1,6 +1,12 @@
 window.Diary = {
   currentDate: null,
   _recentItems: [],
+  _mealPhotos: {
+    breakfast: 'assets/photos/breakfast.webp',
+    lunch: 'assets/photos/lunch.webp',
+    dinner: 'assets/photos/dinner.webp',
+    snacks: 'assets/photos/snack.webp'
+  },
 
   _createTrashSvg() {
     const ns = 'http://www.w3.org/2000/svg';
@@ -8,7 +14,7 @@ window.Diary = {
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('fill', 'none');
     svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '1.5');
+    svg.setAttribute('stroke-width', '1.75');
     svg.setAttribute('stroke-linecap', 'round');
     svg.setAttribute('stroke-linejoin', 'round');
     svg.setAttribute('aria-hidden', 'true');
@@ -44,18 +50,92 @@ window.Diary = {
     document.addEventListener('meal-logged', () => this.render());
   },
 
+  renderWeekStrip() {
+    const strip = document.getElementById('diary-week-strip');
+    if (!strip) return;
+    strip.textContent = '';
+
+    const today = Utils.todayStr();
+    // Anchor 7-day window so selected currentDate is visible without going into the future
+    let endDate = Utils.addDays(this.currentDate, 3);
+    if (endDate > today) endDate = today;
+
+    for (let i = 6; i >= 0; i--) {
+      const dStr = Utils.addDays(endDate, -i);
+      const dObj = new Date(dStr + 'T12:00:00');
+      const dayName = dObj.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 3);
+      const dayNum = dObj.getDate();
+      const totals = Store.getDayTotals(dStr);
+
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'week-day-chip';
+      if (dStr === this.currentDate) chip.classList.add('active');
+      if (dStr === today) chip.classList.add('is-today');
+      if (totals.meals > 0) chip.classList.add('has-logs');
+      chip.setAttribute('aria-label', Utils.formatDate(dStr));
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'wd-name';
+      nameSpan.textContent = dayName;
+
+      const numSpan = document.createElement('span');
+      numSpan.className = 'wd-num';
+      numSpan.textContent = String(dayNum);
+
+      const dotSpan = document.createElement('span');
+      dotSpan.className = 'wd-dot';
+
+      chip.appendChild(nameSpan);
+      chip.appendChild(numSpan);
+      chip.appendChild(dotSpan);
+
+      chip.addEventListener('click', () => {
+        this.currentDate = dStr;
+        this.render();
+      });
+
+      strip.appendChild(chip);
+    }
+  },
+
   render() {
     if (!this.currentDate) this.currentDate = Utils.todayStr();
     document.getElementById('diary-date').textContent = Utils.formatDiaryDate(this.currentDate);
     document.getElementById('diary-next-btn').disabled = this.currentDate >= Utils.todayStr();
 
+    this.renderWeekStrip();
+
     const diary = Store.getDiary(this.currentDate);
     const t = Store.getDayTotals(this.currentDate);
+    const profile = Store.getProfile() || {};
+    const targetKcal = Math.max(1, Number(profile.tdee) || 2000);
+    const targetP = Math.max(1, Number(profile.protein) || 150);
+    const targetC = Math.max(1, Number(profile.carbs) || 200);
+    const targetF = Math.max(1, Number(profile.fat) || 65);
 
     document.getElementById('diary-total-calories').textContent = Utils.formatNum(t.calories);
     document.getElementById('diary-total-protein').textContent = Math.round(t.protein);
     document.getElementById('diary-total-carbs').textContent = Math.round(t.carbs);
     document.getElementById('diary-total-fat').textContent = Math.round(t.fat);
+
+    const targetLbl = document.getElementById('diary-target-calories');
+    if (targetLbl) targetLbl.textContent = Utils.formatNum(targetKcal);
+
+    const ringFill = document.getElementById('diary-ring-fill');
+    if (ringFill) {
+      const circ = 2 * Math.PI * 35;
+      const ratio = Math.min(1, Math.max(0, t.calories / targetKcal));
+      ringFill.style.strokeDasharray = `${circ.toFixed(2)}`;
+      ringFill.style.strokeDashoffset = `${(circ * (1 - ratio)).toFixed(2)}`;
+    }
+
+    const barP = document.getElementById('diary-bar-protein');
+    const barC = document.getElementById('diary-bar-carbs');
+    const barF = document.getElementById('diary-bar-fat');
+    if (barP) barP.style.width = `${Math.min(100, Math.round((t.protein / targetP) * 100))}%`;
+    if (barC) barC.style.width = `${Math.min(100, Math.round((t.carbs / targetC) * 100))}%`;
+    if (barF) barF.style.width = `${Math.min(100, Math.round((t.fat / targetF) * 100))}%`;
 
     const fiberEl = document.getElementById('diary-total-fiber');
     const sugarEl = document.getElementById('diary-total-sugar');
@@ -64,15 +144,52 @@ window.Diary = {
     if (sugarEl) sugarEl.textContent = `${Math.round(t.sugar * 10) / 10}g`;
     if (sodiumEl) sodiumEl.textContent = `${Math.round(t.sodium)}mg`;
 
+    const mealLabels = { breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', snacks: 'snacks' };
+
     ['breakfast', 'lunch', 'dinner', 'snacks'].forEach(meal => {
       const container = document.querySelector(`.meal-group-items[data-meal="${meal}"]`);
+      if (!container) return;
       container.textContent = '';
-      const items = diary[meal];
+      const items = diary[meal] || [];
+      const mealKcal = items.reduce((sum, x) => sum + Math.round(Number(x.calories) || 0), 0);
+      const mealKcalEl = document.getElementById(`diary-kcal-${meal}`);
+      if (mealKcalEl) mealKcalEl.textContent = `${Utils.formatNum(mealKcal)} kcal`;
+
       if (items.length === 0) {
-        const emptyP = document.createElement('p');
-        emptyP.className = 'meal-empty';
-        emptyP.textContent = 'No items logged.';
-        container.appendChild(emptyP);
+        const emptyWrap = document.createElement('div');
+        emptyWrap.className = 'meal-empty-card';
+
+        const left = document.createElement('div');
+        left.className = 'meal-empty-left';
+
+        const img = document.createElement('img');
+        img.className = 'meal-empty-photo';
+        img.src = this._mealPhotos[meal];
+        img.width = 44;
+        img.height = 44;
+        img.loading = 'lazy';
+        img.alt = '';
+
+        const txt = document.createElement('span');
+        txt.className = 'meal-empty-text';
+        txt.textContent = `No ${mealLabels[meal]} logged yet`;
+
+        left.appendChild(img);
+        left.appendChild(txt);
+
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'btn btn-tertiary';
+        addBtn.textContent = 'Add food';
+        addBtn.addEventListener('click', () => {
+          document.dispatchEvent(new CustomEvent('open-meal-log', {
+            detail: { mealType: meal, date: this.currentDate }
+          }));
+        });
+
+        emptyWrap.appendChild(left);
+        emptyWrap.appendChild(addBtn);
+        container.appendChild(emptyWrap);
         return;
       }
 
@@ -80,6 +197,18 @@ window.Diary = {
         const row = document.createElement('div');
         row.className = 'meal-item';
         row.dataset.id = item.id;
+
+        const thumb = document.createElement('img');
+        thumb.className = 'meal-item-thumb';
+        thumb.width = 48;
+        thumb.height = 48;
+        thumb.loading = 'lazy';
+        thumb.alt = '';
+        if (item.imageDataUrl && Utils.isValidImageUrl(item.imageDataUrl)) {
+          thumb.src = item.imageDataUrl;
+        } else {
+          thumb.src = this._mealPhotos[meal];
+        }
 
         const info = document.createElement('div');
         info.className = 'meal-item-info';
@@ -97,29 +226,31 @@ window.Diary = {
         const baseServing = item.serving || '1 serving';
         servEl.textContent = microNotes.length ? `${baseServing} · ${microNotes.join(' · ')}` : baseServing;
 
+        const pcfRow = document.createElement('div');
+        pcfRow.className = 'meal-item-pcf';
+
+        const pSpan = document.createElement('span');
+        pSpan.className = 'macro-tag-p';
+        pSpan.textContent = `P ${Math.round(item.protein || 0)}g`;
+
+        const cSpan = document.createElement('span');
+        cSpan.className = 'macro-tag-c';
+        cSpan.textContent = `C ${Math.round(item.carbs || 0)}g`;
+
+        const fSpan = document.createElement('span');
+        fSpan.className = 'macro-tag-f';
+        fSpan.textContent = `F ${Math.round(item.fat || 0)}g`;
+
+        pcfRow.appendChild(pSpan);
+        pcfRow.appendChild(cSpan);
+        pcfRow.appendChild(fSpan);
+
         info.appendChild(nameEl);
         info.appendChild(servEl);
+        info.appendChild(pcfRow);
 
-        const macroCols = document.createElement('div');
-        macroCols.className = 'meal-item-macro-cols';
-
-        const makeCol = (val, lbl) => {
-          const col = document.createElement('div');
-          col.className = 'meal-macro-col';
-          const vEl = document.createElement('span');
-          vEl.className = 'macro-col-val';
-          vEl.textContent = `${Math.round(val || 0)}g`;
-          const lEl = document.createElement('span');
-          lEl.className = 'macro-col-lbl';
-          lEl.textContent = lbl;
-          col.appendChild(vEl);
-          col.appendChild(lEl);
-          return col;
-        };
-
-        macroCols.appendChild(makeCol(item.protein, 'P'));
-        macroCols.appendChild(makeCol(item.carbs, 'C'));
-        macroCols.appendChild(makeCol(item.fat, 'F'));
+        const right = document.createElement('div');
+        right.className = 'meal-item-right';
 
         const calsEl = document.createElement('span');
         calsEl.className = 'meal-item-cals';
@@ -133,10 +264,12 @@ window.Diary = {
         delBtn.addEventListener('click', () => this.deleteItem(this.currentDate, meal, item.id));
         delBtn.appendChild(this._createTrashSvg());
 
+        right.appendChild(calsEl);
+        right.appendChild(delBtn);
+
+        row.appendChild(thumb);
         row.appendChild(info);
-        row.appendChild(macroCols);
-        row.appendChild(calsEl);
-        row.appendChild(delBtn);
+        row.appendChild(right);
         container.appendChild(row);
       });
     });
@@ -185,15 +318,14 @@ window.Diary = {
     if (recent.length === 0) {
       const p = document.createElement('p');
       p.className = 'empty-hint';
-      p.textContent = 'Your recently logged foods will appear here.';
+      p.textContent = 'Foods you log will appear here as chips for one-tap re-adding.';
       container.appendChild(p);
       return;
     }
 
     recent.forEach((item, i) => {
-      const dateLabel = item.date === Utils.todayStr() ? 'Today' : Utils.formatShortDate(item.date);
-      const row = document.createElement('div');
-      row.className = 'recent-food-row';
+      const chip = document.createElement('div');
+      chip.className = 'recent-food-chip';
 
       const detailBtn = document.createElement('button');
       detailBtn.type = 'button';
@@ -206,7 +338,7 @@ window.Diary = {
 
       const metaEl = document.createElement('span');
       metaEl.className = 'ff-cal';
-      metaEl.textContent = `${Math.round(item.calories || 0)} kcal · P ${Math.round(item.protein || 0)}g · ${dateLabel}`;
+      metaEl.textContent = `${Math.round(item.calories || 0)} kcal · P ${Math.round(item.protein || 0)}g`;
 
       detailBtn.appendChild(nameEl);
       detailBtn.appendChild(metaEl);
@@ -214,13 +346,13 @@ window.Diary = {
       const readdBtn = document.createElement('button');
       readdBtn.type = 'button';
       readdBtn.className = 'btn btn-ghost btn-sm recent-readd-btn';
-      readdBtn.textContent = '+ Re-add';
+      readdBtn.textContent = '+ Add';
       readdBtn.setAttribute('aria-label', `Re-add ${item.name || 'food'}`);
       readdBtn.addEventListener('click', () => this.quickReaddRecent(i));
 
-      row.appendChild(detailBtn);
-      row.appendChild(readdBtn);
-      container.appendChild(row);
+      chip.appendChild(detailBtn);
+      chip.appendChild(readdBtn);
+      container.appendChild(chip);
     });
   },
 
@@ -307,7 +439,7 @@ window.Diary = {
       });
     } else {
       const empty = document.createElement('p');
-      empty.className = 'meal-empty';
+      empty.className = 'empty-hint';
       empty.textContent = 'No ingredient breakdown available.';
       ingContainer.appendChild(empty);
     }

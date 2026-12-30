@@ -1,18 +1,34 @@
 window.Dashboard = {
+  _mealFallbackPhotos: {
+    breakfast: 'assets/photos/breakfast.webp',
+    lunch: 'assets/photos/lunch.webp',
+    dinner: 'assets/photos/dinner.webp',
+    snacks: 'assets/photos/snack.webp'
+  },
+
   _capitalizeName(raw) {
     const first = String(raw || 'there').trim().split(/\s+/)[0] || 'there';
     return first.charAt(0).toUpperCase() + first.slice(1);
   },
 
   init() {
-    document.getElementById('quick-add-btn')?.addEventListener('click', () => {
-      document.dispatchEvent(new CustomEvent('open-meal-log', { detail: { date: Utils.todayStr() } }));
-    });
-    document.getElementById('dash-log-shortcut-btn')?.addEventListener('click', () => {
-      document.dispatchEvent(new CustomEvent('open-meal-log', { detail: { date: Utils.todayStr() } }));
-    });
+    const openLogger = (tab) => {
+      document.dispatchEvent(new CustomEvent('open-meal-log', {
+        detail: { date: Utils.todayStr(), ...(tab ? { tab } : {}) }
+      }));
+    };
+
+    document.getElementById('quick-add-btn')?.addEventListener('click', () => openLogger());
+    document.getElementById('dash-log-shortcut-btn')?.addEventListener('click', () => openLogger());
+    document.getElementById('dash-scan-photo-btn')?.addEventListener('click', () => openLogger('image'));
+    document.getElementById('dash-scan-barcode-btn')?.addEventListener('click', () => openLogger('barcode'));
+    document.getElementById('dash-quick-manual-btn')?.addEventListener('click', () => openLogger('manual'));
+
     document.getElementById('dash-view-diary-btn')?.addEventListener('click', () => {
       document.dispatchEvent(new CustomEvent('navigate', { detail: { view: 'diary' } }));
+    });
+    document.getElementById('dash-view-badges-btn')?.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('navigate', { detail: { view: 'achievements' } }));
     });
 
     document.getElementById('dash-edit-macros-btn')?.addEventListener('click', () => {
@@ -94,8 +110,11 @@ window.Dashboard = {
     const session = Auth.getCurrentUser();
 
     const firstName = this._capitalizeName(session?.name || profile.name);
+    const formattedToday = Utils.formatDate(Utils.todayStr());
     document.getElementById('greeting-text').textContent = `${Utils.getGreeting()}, ${firstName}`;
-    document.getElementById('current-date').textContent = Utils.formatDate(Utils.todayStr());
+    document.getElementById('current-date').textContent = formattedToday;
+    const headerDateEl = document.getElementById('header-today-date');
+    if (headerDateEl) headerDateEl.textContent = formattedToday;
 
     const t = Store.getDayTotals(Utils.todayStr());
     const target = Math.max(1, Number(profile.tdee) || 2000);
@@ -107,12 +126,13 @@ window.Dashboard = {
 
     const statusEl = document.getElementById('calorie-budget-status');
     if (statusEl) {
-      statusEl.textContent = overAmount > 0 ? 'Over Daily Target' : 'Remaining Today';
+      statusEl.textContent = overAmount > 0 ? 'kcal over target' : 'kcal remaining';
     }
 
     document.getElementById('calories-consumed').textContent = Utils.formatNum(t.calories);
     document.getElementById('calories-target').textContent = Utils.formatNum(target);
 
+    this.renderHeroRing(t.calories, target);
     this.renderSplitCalorieBar(t, target);
     this.updateMacro('protein', t.protein, profile.protein);
     this.updateMacro('carbs', t.carbs, profile.carbs);
@@ -125,11 +145,28 @@ window.Dashboard = {
     const streaks = Store.getComputedStreaks();
     document.getElementById('meals-logged-count').textContent = t.meals;
     document.getElementById('dash-streak-count').textContent = streaks.currentStreak;
+    const streakHeroNum = document.getElementById('dash-streak-hero-num');
+    const streakHeroUnit = document.getElementById('dash-streak-hero-unit');
+    if (streakHeroNum) streakHeroNum.textContent = streaks.currentStreak;
+    if (streakHeroUnit) streakHeroUnit.textContent = streaks.currentStreak === 1 ? 'day' : 'days';
     const ach = Store.getAchievements();
     document.getElementById('dash-badges-count').textContent = Object.values(ach).filter(b => b.unlocked).length;
 
     this.renderMealsPreview();
     this.renderMiniTrend(target);
+  },
+
+  renderHeroRing(consumed, target) {
+    const ring = document.getElementById('hero-calorie-ring-fill');
+    if (!ring) return;
+    const radius = 92;
+    const circumference = 2 * Math.PI * radius;
+    const ratio = Math.max(0, consumed / Math.max(target, 1));
+    const clamped = Math.min(1, ratio);
+    ring.style.strokeDasharray = `${circumference.toFixed(2)}`;
+    ring.style.strokeDashoffset = `${(circumference * (1 - clamped)).toFixed(2)}`;
+    ring.classList.toggle('near-limit', ratio >= 0.85 && ratio <= 1);
+    ring.classList.toggle('over-limit', ratio > 1);
   },
 
   renderSplitCalorieBar(totals, target) {
@@ -257,9 +294,6 @@ window.Dashboard = {
     if (badgeEl) {
       badgeEl.textContent = `${pct}%`;
       badgeEl.classList.toggle('goal-reached', pct >= 100);
-      badgeEl.classList.remove('is-bumping');
-      void badgeEl.offsetWidth;
-      badgeEl.classList.add('is-bumping');
     }
   },
 
@@ -298,7 +332,7 @@ window.Dashboard = {
       const empty = document.createElement('div');
       empty.className = 'empty-state-mini';
       const msg = document.createElement('p');
-      msg.textContent = 'No meals logged yet. Tap + to add your first meal.';
+      msg.textContent = 'No meals logged yet today. Use Log food above to add your first meal.';
       empty.appendChild(msg);
       container.appendChild(empty);
       return;
@@ -309,6 +343,18 @@ window.Dashboard = {
       row.className = 'meal-preview-item';
       row.style.animationDelay = `${idx * 35}ms`;
 
+      const thumb = document.createElement('img');
+      thumb.className = 'meal-preview-thumb';
+      thumb.width = 48;
+      thumb.height = 48;
+      thumb.loading = 'lazy';
+      thumb.alt = '';
+      if (item.imageDataUrl && Utils.isValidImageUrl(item.imageDataUrl)) {
+        thumb.src = item.imageDataUrl;
+      } else {
+        thumb.src = this._mealFallbackPhotos[item.meal] || 'assets/photos/breakfast.webp';
+      }
+
       const info = document.createElement('div');
       info.className = 'meal-preview-info';
 
@@ -316,17 +362,38 @@ window.Dashboard = {
       nameEl.className = 'meal-preview-name';
       nameEl.textContent = item.name || 'Food item';
 
+      const metaEl = document.createElement('div');
+      metaEl.className = 'meal-preview-meta';
+
       const mealEl = document.createElement('span');
-      mealEl.className = 'meal-preview-meal';
+      mealEl.className = 'meal-preview-slot';
       mealEl.textContent = item.meal;
 
+      const pTag = document.createElement('span');
+      pTag.className = 'macro-tag-p';
+      pTag.textContent = `P ${Math.round(item.protein || 0)}g`;
+
+      const cTag = document.createElement('span');
+      cTag.className = 'macro-tag-c';
+      cTag.textContent = `C ${Math.round(item.carbs || 0)}g`;
+
+      const fTag = document.createElement('span');
+      fTag.className = 'macro-tag-f';
+      fTag.textContent = `F ${Math.round(item.fat || 0)}g`;
+
+      metaEl.appendChild(mealEl);
+      metaEl.appendChild(pTag);
+      metaEl.appendChild(cTag);
+      metaEl.appendChild(fTag);
+
       info.appendChild(nameEl);
-      info.appendChild(mealEl);
+      info.appendChild(metaEl);
 
       const calsEl = document.createElement('span');
       calsEl.className = 'meal-preview-cals';
       calsEl.textContent = `${Math.round(item.calories || 0)} kcal`;
 
+      row.appendChild(thumb);
       row.appendChild(info);
       row.appendChild(calsEl);
       container.appendChild(row);
@@ -385,7 +452,7 @@ window.Dashboard = {
 
       const fill = document.createElement('div');
       fill.className = `mini-trend-fill ${d.cals > target ? 'over' : ''}`;
-      const hPct = d.cals > 0 ? Math.max(4, Math.round((d.cals / Math.max(maxVal, 1)) * 100)) : 0;
+      const hPct = d.cals > 0 ? Math.max(6, Math.round((d.cals / Math.max(maxVal, 1)) * 100)) : 0;
       fill.style.height = `${hPct}%`;
       barTrack.appendChild(fill);
 
