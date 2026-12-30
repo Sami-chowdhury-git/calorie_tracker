@@ -143,15 +143,18 @@ window.Utils = {
     return smaller.dataUrl && smaller.dataUrl.length <= 65000 ? smaller.dataUrl : null;
   },
 
-  animateNumber(el, target, duration = 260, suffix = '') {
+  animateNumber(el, target, duration = 400, suffix = '') {
     if (!el) return;
     if (el._animRafId) {
       cancelAnimationFrame(el._animRafId);
       el._animRafId = null;
     }
     const numericTarget = Number(target) || 0;
+    const reduceMotion = typeof window !== 'undefined'
+      && window.matchMedia
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const start = parseInt((el.textContent || '0').replace(/[^0-9-]/g, ''), 10) || 0;
-    if (start === numericTarget || typeof requestAnimationFrame !== 'function' || duration <= 0) {
+    if (start === numericTarget || typeof requestAnimationFrame !== 'function' || duration <= 0 || reduceMotion) {
       el.textContent = this.formatNum(numericTarget) + suffix;
       return;
     }

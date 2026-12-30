@@ -17,7 +17,11 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const [rows] = await db.query('SELECT id, name, email, password_hash FROM users WHERE LOWER(email) = ?', [email]);
+    await db.ensureBaseSchema();
+    const { rows } = await db.query(
+      'SELECT id, name, email, password_hash FROM users WHERE LOWER(email) = $1',
+      [email]
+    );
     if (rows.length === 0) {
       return res.status(401).json({ success: false, error: 'No account found with this email' });
     }

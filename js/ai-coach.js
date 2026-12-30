@@ -3,25 +3,6 @@ window.AICoach = (() => {
   let activeConvId = null;
   const MAX_HISTORY = 30;
 
-  function createSvg(paths) {
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '1.5');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.classList.add('svg-icon');
-    paths.forEach(([tag, attrs]) => {
-      const el = document.createElementNS(ns, tag);
-      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
-      svg.appendChild(el);
-    });
-    return svg;
-  }
-
   function init() {
     const input = document.getElementById('coach-input');
     const sendBtn = document.getElementById('coach-send-btn');
@@ -41,6 +22,22 @@ window.AICoach = (() => {
 
     document.getElementById('coach-new-chat-btn')?.addEventListener('click', () => {
       createNewConversation();
+      closeThreadsDrawer();
+    });
+
+    const toggleBtn = document.getElementById('coach-threads-toggle-btn');
+    const closeBtn = document.getElementById('coach-drawer-close-btn');
+    const backdrop = document.getElementById('coach-drawer-backdrop');
+    toggleBtn?.addEventListener('click', () => {
+      const drawer = document.getElementById('coach-threads-drawer');
+      const isOpen = drawer?.classList.toggle('open');
+      backdrop?.classList.toggle('hidden', !isOpen);
+      toggleBtn.setAttribute('aria-expanded', String(Boolean(isOpen)));
+    });
+    closeBtn?.addEventListener('click', closeThreadsDrawer);
+    backdrop?.addEventListener('click', closeThreadsDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeThreadsDrawer();
     });
 
     document.querySelectorAll('.suggestion-chip').forEach(chip => {
@@ -119,11 +116,21 @@ window.AICoach = (() => {
     renderChat();
   }
 
+  function closeThreadsDrawer() {
+    const drawer = document.getElementById('coach-threads-drawer');
+    const backdrop = document.getElementById('coach-drawer-backdrop');
+    const toggleBtn = document.getElementById('coach-threads-toggle-btn');
+    drawer?.classList.remove('open');
+    backdrop?.classList.add('hidden');
+    toggleBtn?.setAttribute('aria-expanded', 'false');
+  }
+
   function switchToConversation(id) {
     activeConvId = id;
     saveConversations([]);
     renderTabBar();
     renderChat();
+    closeThreadsDrawer();
   }
 
   function deleteConversation(id) {
@@ -195,50 +202,28 @@ window.AICoach = (() => {
       const welcome = document.createElement('div');
       welcome.className = 'coach-welcome';
 
-      const botSvg = createSvg([
-        ['path', { d: 'M4 5h16v11H9l-5 4V5z' }],
-        ['path', { d: 'M8 10h8M8 13h5' }]
-      ]);
-
       const h3 = document.createElement('h3');
       h3.textContent = 'MacroLens AI Coach';
 
       const p = document.createElement('p');
-      p.textContent = 'Ask about your logged meals, remaining macro targets, hydration, weight trends, or training plan.';
+      p.textContent = 'Ask about your logged meals, remaining macro targets, hydration, or weight trends.';
 
       const chipsDiv = document.createElement('div');
       chipsDiv.className = 'coach-suggestion-chips';
 
       const suggestions = [
-        [
-          "Today's progress",
-          'How am I doing today? Analyze my meals and macros.',
-          [['path', { d: 'M4 19h16M7 15v-4M12 15V7M17 15v-7' }]]
-        ],
-        [
-          'What to eat next',
-          'What should I eat for my next meal to hit my remaining macros?',
-          [['path', { d: 'M5 4v7a2 2 0 0 0 4 0V4M7 13v7M16 4v16' }]]
-        ],
-        [
-          'Weekly analysis',
-          'Analyze my eating patterns from the past week. Am I on track?',
-          [['path', { d: 'M4 17l5-5 4 4 7-8M15 8h5v5' }]]
-        ],
-        [
-          'Hydration check',
-          "Am I drinking enough water today? How's my hydration?",
-          [['path', { d: 'M12 3.5C12 3.5 6 10.5 6 14.5a6 6 0 0 0 12 0c0-4-6-11-6-11z' }]]
-        ]
+        ['Today\'s progress', 'How am I doing today? Analyze my meals and macros.'],
+        ['What to eat next', 'What should I eat for my next meal to hit my remaining macros?'],
+        ['Weekly analysis', 'Analyze my eating patterns from the past week. Am I on track?'],
+        ['Hydration check', 'Am I drinking enough water today? How is my hydration?']
       ];
 
-      suggestions.forEach(([label, q, paths]) => {
+      suggestions.forEach(([label, q]) => {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'suggestion-chip';
         chip.dataset.q = q;
-        chip.appendChild(createSvg(paths));
-        chip.appendChild(document.createTextNode(label));
+        chip.textContent = label;
         chip.addEventListener('click', () => {
           document.getElementById('coach-input').value = q;
           document.getElementById('coach-send-btn').disabled = false;
@@ -247,7 +232,6 @@ window.AICoach = (() => {
         chipsDiv.appendChild(chip);
       });
 
-      welcome.appendChild(botSvg);
       welcome.appendChild(h3);
       welcome.appendChild(p);
       welcome.appendChild(chipsDiv);

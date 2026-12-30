@@ -1,31 +1,17 @@
 window.Dashboard = {
-  _emptySvg() {
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '1.5');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.classList.add('svg-icon');
-    const c = document.createElementNS(ns, 'circle');
-    c.setAttribute('cx', '12');
-    c.setAttribute('cy', '12');
-    c.setAttribute('r', '9');
-    const p = document.createElementNS(ns, 'path');
-    p.setAttribute('d', 'M12 8v8M8 12h8');
-    svg.appendChild(c);
-    svg.appendChild(p);
-    return svg;
+  _capitalizeName(raw) {
+    const first = String(raw || 'there').trim().split(/\s+/)[0] || 'there';
+    return first.charAt(0).toUpperCase() + first.slice(1);
   },
 
   init() {
-    document.getElementById('quick-add-btn').addEventListener('click', () => {
+    document.getElementById('quick-add-btn')?.addEventListener('click', () => {
       document.dispatchEvent(new CustomEvent('open-meal-log', { detail: { date: Utils.todayStr() } }));
     });
-    document.getElementById('dash-view-diary-btn').addEventListener('click', () => {
+    document.getElementById('dash-log-shortcut-btn')?.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('open-meal-log', { detail: { date: Utils.todayStr() } }));
+    });
+    document.getElementById('dash-view-diary-btn')?.addEventListener('click', () => {
       document.dispatchEvent(new CustomEvent('navigate', { detail: { view: 'diary' } }));
     });
 
@@ -107,25 +93,27 @@ window.Dashboard = {
     if (!profile) return;
     const session = Auth.getCurrentUser();
 
-    const firstName = (session?.name || profile.name || 'there').split(' ')[0];
+    const firstName = this._capitalizeName(session?.name || profile.name);
     document.getElementById('greeting-text').textContent = `${Utils.getGreeting()}, ${firstName}`;
     document.getElementById('current-date').textContent = Utils.formatDate(Utils.todayStr());
 
     const t = Store.getDayTotals(Utils.todayStr());
-    const target = profile.tdee;
+    const target = Math.max(1, Number(profile.tdee) || 2000);
     const remaining = Math.max(0, target - t.calories);
+    const overAmount = t.calories > target ? t.calories - target : 0;
 
-    this.updateRing('calorie-ring-fill', 85, t.calories / target);
     const remainEl = document.getElementById('calories-remaining');
-    if (remainEl) Utils.animateNumber(remainEl, remaining, 260);
+    if (remainEl) Utils.animateNumber(remainEl, overAmount > 0 ? overAmount : remaining, 400);
+
+    const statusEl = document.getElementById('calorie-budget-status');
+    if (statusEl) {
+      statusEl.textContent = overAmount > 0 ? 'Over Daily Target' : 'Remaining Today';
+    }
+
     document.getElementById('calories-consumed').textContent = Utils.formatNum(t.calories);
     document.getElementById('calories-target').textContent = Utils.formatNum(target);
 
-    const rf = document.getElementById('calorie-ring-fill');
-    rf.classList.remove('warning', 'danger');
-    if (t.calories / target > 1) rf.classList.add('danger');
-    else if (t.calories / target >= 0.8) rf.classList.add('warning');
-
+    this.renderSplitCalorieBar(t, target);
     this.updateMacro('protein', t.protein, profile.protein);
     this.updateMacro('carbs', t.carbs, profile.carbs);
     this.updateMacro('fat', t.fat, profile.fat);
@@ -141,6 +129,38 @@ window.Dashboard = {
     document.getElementById('dash-badges-count').textContent = Object.values(ach).filter(b => b.unlocked).length;
 
     this.renderMealsPreview();
+    this.renderMiniTrend(target);
+  },
+
+  renderSplitCalorieBar(totals, target) {
+    const pRaw = Math.max(0, Number(totals.protein) || 0) * 4;
+    const cRaw = Math.max(0, Number(totals.carbs) || 0) * 4;
+    const fRaw = Math.max(0, Number(totals.fat) || 0) * 9;
+    const macroKcalSum = pRaw + cRaw + fRaw;
+    const scale = macroKcalSum > 0 && totals.calories > 0 ? totals.calories / macroKcalSum : 1;
+
+    const pKcal = Math.round(pRaw * scale);
+    const cKcal = Math.round(cRaw * scale);
+    const fKcal = Math.round(fRaw * scale);
+    const denom = Math.max(target, totals.calories, 1);
+
+    const pPct = Math.min(100, (pKcal / denom) * 100);
+    const cPct = Math.min(100 - pPct, (cKcal / denom) * 100);
+    const fPct = Math.min(100 - pPct - cPct, (fKcal / denom) * 100);
+
+    const pEl = document.getElementById('split-cal-protein');
+    const cEl = document.getElementById('split-cal-carbs');
+    const fEl = document.getElementById('split-cal-fat');
+    if (pEl) pEl.style.width = `${pPct.toFixed(1)}%`;
+    if (cEl) cEl.style.width = `${cPct.toFixed(1)}%`;
+    if (fEl) fEl.style.width = `${fPct.toFixed(1)}%`;
+
+    const pTxt = document.getElementById('split-kcal-p');
+    const cTxt = document.getElementById('split-kcal-c');
+    const fTxt = document.getElementById('split-kcal-f');
+    if (pTxt) pTxt.textContent = Utils.formatNum(pKcal);
+    if (cTxt) cTxt.textContent = Utils.formatNum(cKcal);
+    if (fTxt) fTxt.textContent = Utils.formatNum(fKcal);
   },
 
   renderMicronutrients(totals, targets) {
@@ -182,14 +202,12 @@ window.Dashboard = {
     if (sugarBar) {
       const pct = Math.min(100, Math.round((sugar / sugarLimit) * 100));
       sugarBar.style.width = `${pct}%`;
-      if (sugar > sugarLimit) sugarBar.classList.add('exceeded');
-      else sugarBar.classList.remove('exceeded');
+      sugarBar.classList.toggle('exceeded', sugar > sugarLimit);
     }
     if (sodiumBar) {
       const pct = Math.min(100, Math.round((sodium / sodiumLimit) * 100));
       sodiumBar.style.width = `${pct}%`;
-      if (sodium > sodiumLimit) sodiumBar.classList.add('exceeded');
-      else sodiumBar.classList.remove('exceeded');
+      sodiumBar.classList.toggle('exceeded', sodium > sodiumLimit);
     }
   },
 
@@ -198,63 +216,77 @@ window.Dashboard = {
     const water = Store.getWaterLog(today);
     const profile = Store.getProfile();
     const t = targets || Utils.calculateNutritionTargets(profile);
-    const goal = t.water || water.goal || Store.getWaterGoal() || 2500;
+    const goal = Math.max(1, t.water || water.goal || Store.getWaterGoal() || 2500);
     const total = water.total || 0;
 
     const currentEl = document.getElementById('water-current');
     const goalEl = document.getElementById('water-goal-display');
     const barEl = document.getElementById('water-progress-bar');
+    const segsEl = document.getElementById('water-segments');
     const badgeEl = document.getElementById('water-percent-badge');
 
-    if (currentEl) Utils.animateNumber(currentEl, total, 260);
+    if (currentEl) Utils.animateNumber(currentEl, total, 400);
     if (goalEl) goalEl.textContent = Utils.formatNum(goal);
 
     const pct = Math.min(100, Math.round((total / goal) * 100));
     if (barEl) barEl.style.width = `${pct}%`;
+
+    if (segsEl) {
+      const totalSegs = 10;
+      if (segsEl.children.length !== totalSegs) {
+        segsEl.textContent = '';
+        for (let i = 0; i < totalSegs; i++) {
+          const seg = document.createElement('span');
+          seg.className = 'water-seg';
+          const fill = document.createElement('span');
+          fill.className = 'water-seg-fill';
+          seg.appendChild(fill);
+          segsEl.appendChild(seg);
+        }
+      }
+      segsEl.setAttribute('aria-valuenow', String(pct));
+      const perSeg = 100 / totalSegs;
+      for (let i = 0; i < totalSegs; i++) {
+        const segStart = i * perSeg;
+        const fillPct = Math.max(0, Math.min(100, ((pct - segStart) / perSeg) * 100));
+        const fill = segsEl.children[i]?.firstElementChild;
+        if (fill) fill.style.width = `${fillPct}%`;
+      }
+    }
+
     if (badgeEl) {
       badgeEl.textContent = `${pct}%`;
-      if (pct >= 100) badgeEl.classList.add('goal-reached');
-      else badgeEl.classList.remove('goal-reached');
+      badgeEl.classList.toggle('goal-reached', pct >= 100);
       badgeEl.classList.remove('is-bumping');
       void badgeEl.offsetWidth;
       badgeEl.classList.add('is-bumping');
     }
   },
 
-  updateRing(id, radius, progress) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const circ = Utils.ringCircumference(radius);
-    const targetOffset = Utils.ringOffset(radius, Math.min(progress, 1));
-    el.style.strokeDasharray = circ;
-    if (!el.dataset.ringReady) {
-      el.dataset.ringReady = '1';
-      el.style.strokeDashoffset = circ;
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          el.style.strokeDashoffset = targetOffset;
-        });
-      });
-    } else {
-      el.style.strokeDashoffset = targetOffset;
-    }
-  },
-
   updateMacro(macro, consumed, target) {
-    const ringId = macro + '-ring-fill';
-    this.updateRing(ringId, 32, consumed / target);
-    document.getElementById(macro + '-consumed').textContent = Math.round(consumed);
-    document.getElementById(macro + '-target').textContent = Math.round(target);
+    const safeTarget = Math.max(1, Math.round(Number(target) || 1));
+    const safeConsumed = Math.round(Number(consumed) || 0);
+    const pct = Math.round((safeConsumed / safeTarget) * 100);
+    const barPct = Math.min(100, pct);
 
-    const el = document.getElementById(ringId);
-    el.classList.remove('warning', 'danger');
-    if (consumed / target > 1) el.classList.add('danger');
-    else if (consumed / target >= 0.8) el.classList.add('warning');
+    const consEl = document.getElementById(`${macro}-consumed`);
+    const targEl = document.getElementById(`${macro}-target`);
+    const pctEl = document.getElementById(`${macro}-pct`);
+    const barEl = document.getElementById(`${macro}-bar-fill`);
+
+    if (consEl) consEl.textContent = safeConsumed;
+    if (targEl) targEl.textContent = safeTarget;
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    if (barEl) {
+      barEl.style.width = `${barPct}%`;
+      barEl.classList.toggle('exceeded', pct > 100);
+    }
   },
 
   renderMealsPreview() {
     const diary = Store.getDiary(Utils.todayStr());
     const container = document.getElementById('dash-meals-list');
+    if (!container) return;
     container.textContent = '';
 
     const all = [];
@@ -265,7 +297,6 @@ window.Dashboard = {
     if (all.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty-state-mini';
-      empty.appendChild(this._emptySvg());
       const msg = document.createElement('p');
       msg.textContent = 'No meals logged yet. Tap + to add your first meal.';
       empty.appendChild(msg);
@@ -273,7 +304,7 @@ window.Dashboard = {
       return;
     }
 
-    all.slice(-5).forEach((item, idx) => {
+    all.slice(-6).forEach((item, idx) => {
       const row = document.createElement('div');
       row.className = 'meal-preview-item';
       row.style.animationDelay = `${idx * 35}ms`;
@@ -300,5 +331,73 @@ window.Dashboard = {
       row.appendChild(calsEl);
       container.appendChild(row);
     });
+  },
+
+  renderMiniTrend(target) {
+    const container = document.getElementById('dash-mini-trend');
+    const avgEl = document.getElementById('dash-trend-avg');
+    if (!container) return;
+    container.textContent = '';
+
+    const days = [];
+    let loggedSum = 0;
+    let loggedCount = 0;
+    let maxVal = target;
+
+    for (let i = 6; i >= 0; i--) {
+      const dStr = Utils.addDays(Utils.todayStr(), -i);
+      const t = Store.getDayTotals(dStr);
+      const dObj = new Date(dStr + 'T12:00:00');
+      const shortDay = dObj.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 2);
+      if (t.calories > maxVal) maxVal = t.calories;
+      if (t.meals > 0) {
+        loggedSum += t.calories;
+        loggedCount++;
+      }
+      days.push({
+        label: shortDay,
+        cals: t.calories,
+        isToday: i === 0
+      });
+    }
+
+    if (avgEl) {
+      avgEl.textContent = loggedCount > 0
+        ? `Avg ${Utils.formatNum(Math.round(loggedSum / loggedCount))} kcal`
+        : `Target ${Utils.formatNum(target)} kcal`;
+    }
+
+    const chartBox = document.createElement('div');
+    chartBox.className = 'mini-trend-bars';
+
+    const targetPct = Math.min(100, Math.round((target / Math.max(maxVal, 1)) * 100));
+    const targetLine = document.createElement('div');
+    targetLine.className = 'mini-trend-target-line';
+    targetLine.style.bottom = `${targetPct}%`;
+    chartBox.appendChild(targetLine);
+
+    days.forEach(d => {
+      const col = document.createElement('div');
+      col.className = `mini-trend-col ${d.isToday ? 'is-today' : ''}`;
+
+      const barTrack = document.createElement('div');
+      barTrack.className = 'mini-trend-track';
+
+      const fill = document.createElement('div');
+      fill.className = `mini-trend-fill ${d.cals > target ? 'over' : ''}`;
+      const hPct = d.cals > 0 ? Math.max(4, Math.round((d.cals / Math.max(maxVal, 1)) * 100)) : 0;
+      fill.style.height = `${hPct}%`;
+      barTrack.appendChild(fill);
+
+      const lbl = document.createElement('span');
+      lbl.className = 'mini-trend-day';
+      lbl.textContent = d.label;
+
+      col.appendChild(barTrack);
+      col.appendChild(lbl);
+      chartBox.appendChild(col);
+    });
+
+    container.appendChild(chartBox);
   }
 };

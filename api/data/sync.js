@@ -7,61 +7,6 @@ const VALID_MEALS = new Set(['breakfast', 'lunch', 'dinner', 'snacks']);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_SYNC_BYTES = 4 * 1024 * 1024;
 
-let syncSchemaReady = false;
-
-async function ensureSyncSchema() {
-  if (syncSchemaReady) return;
-
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS diary_items (
-      user_id VARCHAR(36) NOT NULL,
-      item_id VARCHAR(64) NOT NULL,
-      date_str VARCHAR(10) NOT NULL,
-      meal_type VARCHAR(16) NOT NULL,
-      data JSON NOT NULL,
-      updated_at BIGINT NOT NULL,
-      deleted TINYINT(1) NOT NULL DEFAULT 0,
-      PRIMARY KEY (user_id, item_id),
-      INDEX idx_diary_items_user_date (user_id, date_str),
-      INDEX idx_diary_items_user_updated (user_id, updated_at),
-      CONSTRAINT diary_items_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-    )
-  `);
-
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS water_entries (
-      user_id VARCHAR(36) NOT NULL,
-      entry_id VARCHAR(64) NOT NULL,
-      date_str VARCHAR(10) NOT NULL,
-      ml INT NOT NULL,
-      logged_at VARCHAR(40) NOT NULL,
-      updated_at BIGINT NOT NULL,
-      deleted TINYINT(1) NOT NULL DEFAULT 0,
-      PRIMARY KEY (user_id, entry_id),
-      INDEX idx_water_user_date (user_id, date_str),
-      INDEX idx_water_user_updated (user_id, updated_at),
-      CONSTRAINT water_entries_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-    )
-  `);
-
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS coach_threads (
-      user_id VARCHAR(36) NOT NULL,
-      conv_id VARCHAR(64) NOT NULL,
-      title VARCHAR(160) NOT NULL,
-      messages JSON NOT NULL,
-      active_flag TINYINT(1) NOT NULL DEFAULT 0,
-      updated_at BIGINT NOT NULL,
-      deleted TINYINT(1) NOT NULL DEFAULT 0,
-      PRIMARY KEY (user_id, conv_id),
-      INDEX idx_coach_threads_user_updated (user_id, updated_at),
-      CONSTRAINT coach_threads_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-    )
-  `);
-
-  syncSchemaReady = true;
-}
-
 function parseJsonCol(val, fallback = null) {
   if (val == null) return fallback;
   if (typeof val === 'object') return val;
@@ -75,25 +20,25 @@ function parseJsonCol(val, fallback = null) {
 async function fetchUserSnapshot(userId, since = 0) {
   const sinceTs = Number(since) || 0;
 
-  const [rows] = await db.query(
+  const { rows } = await db.query(
     `SELECT
-      (SELECT JSON_OBJECT('data', data, 'updated_at_ms', updated_at_ms)
-       FROM profiles WHERE user_id = ? LIMIT 1) AS profile_json,
-      (SELECT JSON_ARRAYAGG(
-        JSON_OBJECT('id', item_id, 'date_str', date_str, 'meal_type', meal_type, 'data', data, 'updated_at', updated_at, 'deleted', deleted)
-       ) FROM diary_items WHERE user_id = ? AND updated_at > ?) AS diary_json,
-      (SELECT JSON_ARRAYAGG(
-        JSON_OBJECT('id', entry_id, 'date_str', date_str, 'ml', ml, 'time', logged_at, 'updated_at', updated_at, 'deleted', deleted)
-       ) FROM water_entries WHERE user_id = ? AND updated_at > ?) AS water_json,
-      (SELECT JSON_ARRAYAGG(
-        JSON_OBJECT('date', date_str, 'date_str', date_str, 'weight', weight, 'updated_at', updated_at_ms, 'deleted', deleted)
-       ) FROM weight_logs WHERE user_id = ? AND updated_at_ms > ?) AS weight_json,
-      (SELECT JSON_OBJECT('streaks', streaks, 'achievements', achievements, 'counters', counters, 'food_freq', food_freq, 'updated_at_ms', updated_at_ms)
-       FROM user_stats WHERE user_id = ? LIMIT 1) AS stats_json,
-      (SELECT JSON_ARRAYAGG(
-        JSON_OBJECT('id', conv_id, 'title', title, 'messages', messages, 'active', active_flag, 'updated_at', updated_at, 'deleted', deleted)
-       ) FROM coach_threads WHERE user_id = ? AND updated_at > ?) AS coach_json`,
-    [userId, userId, sinceTs, userId, sinceTs, userId, sinceTs, userId, userId, sinceTs]
+      (SELECT jsonb_build_object('data', data, 'updated_at_ms', updated_at_ms)
+       FROM profiles WHERE user_id = $1 LIMIT 1) AS profile_json,
+      (SELECT COALESCE(jsonb_agg(
+        jsonb_build_object('id', item_id, 'date_str', date_str, 'meal_type', meal_type, 'data', data, 'updated_at', updated_at, 'deleted', deleted)
+       ), '[]'::jsonb) FROM diary_items WHERE user_id = $1 AND updated_at > $2) AS diary_json,
+      (SELECT COALESCE(jsonb_agg(
+        jsonb_build_object('id', entry_id, 'date_str', date_str, 'ml', ml, 'time', logged_at, 'updated_at', updated_at, 'deleted', deleted)
+       ), '[]'::jsonb) FROM water_entries WHERE user_id = $1 AND updated_at > $2) AS water_json,
+      (SELECT COALESCE(jsonb_agg(
+        jsonb_build_object('date', date_str, 'date_str', date_str, 'weight', weight, 'updated_at', updated_at_ms, 'deleted', deleted)
+       ), '[]'::jsonb) FROM weight_logs WHERE user_id = $1 AND updated_at_ms > $2) AS weight_json,
+      (SELECT jsonb_build_object('streaks', streaks, 'achievements', achievements, 'counters', counters, 'food_freq', food_freq, 'updated_at_ms', updated_at_ms)
+       FROM user_stats WHERE user_id = $1 LIMIT 1) AS stats_json,
+      (SELECT COALESCE(jsonb_agg(
+        jsonb_build_object('id', conv_id, 'title', title, 'messages', messages, 'active', active_flag, 'updated_at', updated_at, 'deleted', deleted)
+       ), '[]'::jsonb) FROM coach_threads WHERE user_id = $1 AND updated_at > $2) AS coach_json`,
+    [userId, sinceTs]
   );
 
   const row = rows[0] || {};
@@ -187,10 +132,11 @@ async function handleSync(req, res, userId) {
       const cleanProfile = { ...profile, updated_at: incomingTs };
       ops.push(db.query(
         `INSERT INTO profiles (user_id, data, updated_at_ms)
-         VALUES (?, ?, ?)
-         ON DUPLICATE KEY UPDATE
-           data = IF(VALUES(updated_at_ms) >= updated_at_ms, VALUES(data), data),
-           updated_at_ms = GREATEST(updated_at_ms, VALUES(updated_at_ms))`,
+         VALUES ($1, $2::jsonb, $3)
+         ON CONFLICT (user_id) DO UPDATE SET
+           data = CASE WHEN EXCLUDED.updated_at_ms >= profiles.updated_at_ms THEN EXCLUDED.data ELSE profiles.data END,
+           updated_at_ms = GREATEST(profiles.updated_at_ms, EXCLUDED.updated_at_ms),
+           updated_at = CURRENT_TIMESTAMP`,
         [userId, JSON.stringify(cleanProfile), incomingTs]
       ));
     }
@@ -204,13 +150,13 @@ async function handleSync(req, res, userId) {
         const deleted = item.deleted ? 1 : 0;
         ops.push(db.query(
           `INSERT INTO diary_items (user_id, item_id, date_str, meal_type, data, updated_at, deleted)
-           VALUES (?, ?, ?, ?, ?, ?, ?)
-           ON DUPLICATE KEY UPDATE
-             date_str = IF(VALUES(updated_at) >= updated_at, VALUES(date_str), date_str),
-             meal_type = IF(VALUES(updated_at) >= updated_at, VALUES(meal_type), meal_type),
-             data = IF(VALUES(updated_at) >= updated_at, VALUES(data), data),
-             deleted = IF(VALUES(updated_at) >= updated_at, VALUES(deleted), deleted),
-             updated_at = GREATEST(updated_at, VALUES(updated_at))`,
+           VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7)
+           ON CONFLICT (user_id, item_id) DO UPDATE SET
+             date_str = CASE WHEN EXCLUDED.updated_at >= diary_items.updated_at THEN EXCLUDED.date_str ELSE diary_items.date_str END,
+             meal_type = CASE WHEN EXCLUDED.updated_at >= diary_items.updated_at THEN EXCLUDED.meal_type ELSE diary_items.meal_type END,
+             data = CASE WHEN EXCLUDED.updated_at >= diary_items.updated_at THEN EXCLUDED.data ELSE diary_items.data END,
+             deleted = CASE WHEN EXCLUDED.updated_at >= diary_items.updated_at THEN EXCLUDED.deleted ELSE diary_items.deleted END,
+             updated_at = GREATEST(diary_items.updated_at, EXCLUDED.updated_at)`,
           [userId, String(item.id).slice(0, 64), item.date_str, item.meal_type, JSON.stringify(item.data || {}), updatedAt, deleted]
         ));
       }
@@ -226,13 +172,13 @@ async function handleSync(req, res, userId) {
         const ml = Math.max(0, Math.min(10000, parseInt(entry.ml || '0', 10) || 0));
         ops.push(db.query(
           `INSERT INTO water_entries (user_id, entry_id, date_str, ml, logged_at, updated_at, deleted)
-           VALUES (?, ?, ?, ?, ?, ?, ?)
-           ON DUPLICATE KEY UPDATE
-             date_str = IF(VALUES(updated_at) >= updated_at, VALUES(date_str), date_str),
-             ml = IF(VALUES(updated_at) >= updated_at, VALUES(ml), ml),
-             logged_at = IF(VALUES(updated_at) >= updated_at, VALUES(logged_at), logged_at),
-             deleted = IF(VALUES(updated_at) >= updated_at, VALUES(deleted), deleted),
-             updated_at = GREATEST(updated_at, VALUES(updated_at))`,
+           VALUES ($1, $2, $3, $4, $5, $6, $7)
+           ON CONFLICT (user_id, entry_id) DO UPDATE SET
+             date_str = CASE WHEN EXCLUDED.updated_at >= water_entries.updated_at THEN EXCLUDED.date_str ELSE water_entries.date_str END,
+             ml = CASE WHEN EXCLUDED.updated_at >= water_entries.updated_at THEN EXCLUDED.ml ELSE water_entries.ml END,
+             logged_at = CASE WHEN EXCLUDED.updated_at >= water_entries.updated_at THEN EXCLUDED.logged_at ELSE water_entries.logged_at END,
+             deleted = CASE WHEN EXCLUDED.updated_at >= water_entries.updated_at THEN EXCLUDED.deleted ELSE water_entries.deleted END,
+             updated_at = GREATEST(water_entries.updated_at, EXCLUDED.updated_at)`,
           [userId, String(entry.id).slice(0, 64), entry.date_str, ml, String(entry.time || new Date().toISOString()).slice(0, 40), updatedAt, deleted]
         ));
       }
@@ -248,11 +194,11 @@ async function handleSync(req, res, userId) {
         const deleted = w.deleted ? 1 : 0;
         ops.push(db.query(
           `INSERT INTO weight_logs (user_id, date_str, weight, updated_at_ms, deleted)
-           VALUES (?, ?, ?, ?, ?)
-           ON DUPLICATE KEY UPDATE
-             weight = IF(VALUES(updated_at_ms) >= updated_at_ms, VALUES(weight), weight),
-             deleted = IF(VALUES(updated_at_ms) >= updated_at_ms, VALUES(deleted), deleted),
-             updated_at_ms = GREATEST(updated_at_ms, VALUES(updated_at_ms))`,
+           VALUES ($1, $2, $3, $4, $5)
+           ON CONFLICT (user_id, date_str) DO UPDATE SET
+             weight = CASE WHEN EXCLUDED.updated_at_ms >= weight_logs.updated_at_ms THEN EXCLUDED.weight ELSE weight_logs.weight END,
+             deleted = CASE WHEN EXCLUDED.updated_at_ms >= weight_logs.updated_at_ms THEN EXCLUDED.deleted ELSE weight_logs.deleted END,
+             updated_at_ms = GREATEST(weight_logs.updated_at_ms, EXCLUDED.updated_at_ms)`,
           [userId, dateStr, val, updatedAt, deleted]
         ));
       }
@@ -261,8 +207,8 @@ async function handleSync(req, res, userId) {
     await Promise.all(ops);
 
     if (stats && typeof stats === 'object') {
-      const [existingRows] = await db.query(
-        'SELECT streaks, achievements, counters, food_freq, updated_at_ms FROM user_stats WHERE user_id = ?',
+      const { rows: existingRows } = await db.query(
+        'SELECT streaks, achievements, counters, food_freq, updated_at_ms FROM user_stats WHERE user_id = $1',
         [userId]
       );
       const existingStats = existingRows[0]
@@ -282,13 +228,14 @@ async function handleSync(req, res, userId) {
 
       await db.query(
         `INSERT INTO user_stats (user_id, streaks, achievements, counters, food_freq, updated_at_ms)
-         VALUES (?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE
-           streaks = VALUES(streaks),
-           achievements = VALUES(achievements),
-           counters = VALUES(counters),
-           food_freq = VALUES(food_freq),
-           updated_at_ms = VALUES(updated_at_ms)`,
+         VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5::jsonb, $6)
+         ON CONFLICT (user_id) DO UPDATE SET
+           streaks = EXCLUDED.streaks,
+           achievements = EXCLUDED.achievements,
+           counters = EXCLUDED.counters,
+           food_freq = EXCLUDED.food_freq,
+           updated_at_ms = EXCLUDED.updated_at_ms,
+           updated_at = CURRENT_TIMESTAMP`,
         [
           userId,
           JSON.stringify(merged.streaks || {}),
@@ -304,8 +251,8 @@ async function handleSync(req, res, userId) {
       for (const thread of coachThreads) {
         if (!thread || !thread.id) continue;
         const convId = String(thread.id).slice(0, 64);
-        const [existing] = await db.query(
-          'SELECT conv_id, title, messages, active_flag, updated_at, deleted FROM coach_threads WHERE user_id = ? AND conv_id = ?',
+        const { rows: existing } = await db.query(
+          'SELECT conv_id, title, messages, active_flag, updated_at, deleted FROM coach_threads WHERE user_id = $1 AND conv_id = $2',
           [userId, convId]
         );
 
@@ -333,13 +280,13 @@ async function handleSync(req, res, userId) {
 
         await db.query(
           `INSERT INTO coach_threads (user_id, conv_id, title, messages, active_flag, updated_at, deleted)
-           VALUES (?, ?, ?, ?, ?, ?, ?)
-           ON DUPLICATE KEY UPDATE
-             title = VALUES(title),
-             messages = VALUES(messages),
-             active_flag = VALUES(active_flag),
-             updated_at = VALUES(updated_at),
-             deleted = VALUES(deleted)`,
+           VALUES ($1, $2, $3, $4::jsonb, $5, $6, $7)
+           ON CONFLICT (user_id, conv_id) DO UPDATE SET
+             title = EXCLUDED.title,
+             messages = EXCLUDED.messages,
+             active_flag = EXCLUDED.active_flag,
+             updated_at = EXCLUDED.updated_at,
+             deleted = EXCLUDED.deleted`,
           [
             userId,
             convId,
@@ -373,11 +320,12 @@ module.exports = async (req, res) => {
   if (!user) return res.status(401).json({ error: 'Unauthorized' });
 
   try {
+    await db.ensureBaseSchema();
     return await handleSync(req, res, user.id);
   } catch (err) {
-    if (err.code === 'ER_NO_SUCH_TABLE') {
+    if (err.code === '42P01') {
       try {
-        await ensureSyncSchema();
+        await db.ensureBaseSchema();
         return await handleSync(req, res, user.id);
       } catch (retryErr) {
         console.error('Sync retry error:', retryErr);

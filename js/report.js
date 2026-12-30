@@ -165,7 +165,7 @@ window.Report = {
 
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8.5);
-      doc.setTextColor(168, 58, 14);
+      doc.setTextColor(17, 17, 17);
       doc.text('PERSONALIZED DAILY TARGETS', 52, 94);
 
       doc.setFont('helvetica', 'normal');
@@ -182,7 +182,7 @@ window.Report = {
         { label: 'AVG CALORIES', value: `${data.averages.calories} kcal`, color: [217, 84, 30] },
         { label: 'AVG PROTEIN', value: `${data.averages.protein}g`, color: [17, 17, 17] },
         { label: 'AVG WATER', value: `${data.averages.water} ml`, color: [17, 17, 17] },
-        { label: 'TOTAL MEALS', value: `${data.totalMealsLogged}`, color: [31, 81, 50] }
+        { label: 'TOTAL MEALS', value: `${data.totalMealsLogged}`, color: [17, 17, 17] }
       ];
 
       metrics.forEach((m, idx) => {

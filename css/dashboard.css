@@ -1,224 +1,576 @@
+/* ==========================================================================
+   MacroLens — Phase 2 Nutrition-Label Home View
+   ========================================================================== */
+
 .dash-greeting {
-  padding: 76px 0 8px;
+  margin-top: 76px;
+  padding: 16px 0 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  border-bottom: 1px solid var(--rule-hairline);
 }
+
+@media (min-width: 1024px) {
+  .dash-greeting {
+    margin-top: 24px;
+  }
+}
+
 .dash-greeting h2 {
-  font-size: 1.45rem;
+  font-variation-settings: 'wdth' 80;
+  font-size: clamp(1.35rem, 2vw, 1.85rem);
+  font-weight: 800;
 }
+
 .dash-greeting p {
-  color: var(--text-secondary);
-  font-size: 0.85rem;
+  margin-top: 4px;
+}
+
+/* ---------- Asymmetric Main Home Grid ---------- */
+
+.dash-home-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  padding: 22px 0;
+  border-bottom: 4px solid var(--rule);
+}
+
+@media (min-width: 1024px) {
+  .dash-home-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 44px;
+    align-items: start;
+  }
+}
+
+/* ---------- Left Column: Energy Hero & Split Macro Bar ---------- */
+
+.dash-primary-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dash-energy-panel {
+  padding-bottom: 22px;
+  border-bottom: 4px solid var(--rule);
+}
+
+.energy-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.energy-hero-numeral {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 4px 0 8px;
+  flex-wrap: wrap;
+}
+
+.hero-kcal-value {
+  font-size: clamp(4.2rem, 9.2vw, 9.5rem);
+  line-height: 0.9;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+}
+
+.hero-kcal-unit {
+  font-family: var(--font-sans);
+  font-variation-settings: 'wdth' 85;
+  font-weight: 700;
+  font-size: clamp(0.95rem, 1.4vw, 1.25rem);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.energy-ratio-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  margin-bottom: 18px;
+}
+
+.energy-ratio-line strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.ratio-sep {
+  color: var(--rule-mid);
+}
+
+/* Split Thick Macro Contribution Bar */
+
+.split-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.split-bar-track {
+  display: flex;
+  width: 100%;
+  height: 22px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.split-bar-seg {
+  height: 100%;
+  transition: width var(--dur-slow) var(--ease);
+}
+
+.split-bar-seg.protein {
+  background: var(--accent);
+}
+
+.split-bar-seg.carbs {
+  background: var(--ink);
+}
+
+.split-bar-seg.fat {
+  background: var(--ink-muted);
+}
+
+.split-bar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-item strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.legend-swatch.protein {
+  background: var(--accent);
+}
+
+.legend-swatch.carbs {
+  background: var(--ink);
+}
+
+.legend-swatch.fat {
+  background: var(--ink-muted);
+}
+
+/* Vertical-rule Stat Strip */
+
+.dash-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.dash-stat-cell {
+  padding: 4px 12px;
+  border-right: 1px solid var(--rule-hairline);
+}
+
+.dash-stat-cell:first-child {
+  padding-left: 0;
+}
+
+.dash-stat-cell:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.stat-value {
+  font-family: var(--font-sans);
+  font-variation-settings: 'wdth' 72;
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  display: block;
+  color: var(--ink);
+  line-height: 1.05;
+}
+
+.stat-label {
+  display: block;
+  margin-top: 4px;
+  font-variation-settings: 'wdth' 85;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+/* ---------- Right Column: Nutrition Label Macro/Micro Rows & Hydration ---------- */
+
+.dash-secondary-col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.nl-section {
+  border-top: 4px solid var(--rule);
+  padding-top: 12px;
+}
+
+.nl-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.nl-section-head h3 {
+  font-variation-settings: 'wdth' 82;
+  font-size: 0.96rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.nl-label-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.macro-label-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.macro-label-row:last-child {
+  border-bottom: none;
+}
+
+.macro-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.macro-row-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.macro-row-vals {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.86rem;
+}
+
+.macro-row-vals strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.macro-row-target {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+}
+
+.macro-row-pct {
+  min-width: 38px;
+  text-align: right;
+  font-weight: 800;
+  color: var(--ink);
+  font-size: 0.84rem;
+}
+
+.nl-meter-fill.protein {
+  background: var(--accent);
+}
+
+.nl-meter-fill.carbs {
+  background: var(--ink);
+}
+
+.nl-meter-fill.fats {
+  background: var(--ink-muted);
+}
+
+.nl-meter-fill.exceeded {
+  background: var(--accent);
+}
+
+/* Micronutrient Label Rows */
+
+.micro-label-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.micro-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule-hairline);
+}
+
+.micro-item:last-child {
+  border-bottom: none;
+}
+
+.micro-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.micro-label {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.micro-val {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.micro-target {
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.micro-bar-bg {
+  width: 100%;
+  height: 5px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.micro-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-sm);
+  transition: width var(--dur-slow) var(--ease), background-color var(--dur-ui) var(--ease);
+}
+
+.micro-bar-fill.fiber {
+  background: var(--ink);
+}
+
+.micro-bar-fill.sugar,
+.micro-bar-fill.sodium {
+  background: var(--ink-muted);
+}
+
+.micro-bar-fill.sugar.exceeded,
+.micro-bar-fill.sodium.exceeded {
+  background: var(--accent);
+}
+
+/* Segmented Hydration Meter */
+
+.water-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.water-title h3 {
+  font-variation-settings: 'wdth' 82;
+  font-size: 0.96rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.water-subtitle {
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  display: block;
   margin-top: 2px;
 }
 
-.calorie-ring-container {
-  position: relative;
-  width: 224px;
-  height: 224px;
-  margin: 22px auto;
-}
-.calorie-ring {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-
-.ring-bg {
-  fill: none;
-  stroke: var(--ring-track);
-  stroke-width: 8;
-}
-.ring-fill {
-  fill: none;
-  stroke: var(--text-primary);
-  stroke-width: 8;
-  stroke-linecap: butt;
-  transition: stroke-dashoffset 520ms var(--ease), stroke 220ms ease;
-}
-.ring-fill.warning {
-  stroke: #D9541E;
-}
-.ring-fill.danger {
-  stroke: var(--danger);
+.water-percent-badge {
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  padding: 4px 10px;
+  border-radius: var(--radius-md);
+  transition: background-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease);
 }
 
-.calorie-ring-info {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  width: 78%;
+.water-percent-badge.goal-reached {
+  color: var(--bg);
+  background: var(--ink);
+  border-color: var(--rule);
 }
-.ring-remaining {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 2.35rem;
-  font-weight: 700;
+
+.water-percent-badge.is-bumping {
+  animation: badgePop 260ms var(--ease);
+}
+
+.water-segments {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.water-seg {
+  height: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
   display: block;
-  color: var(--text-primary);
 }
-.ring-label {
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-  font-weight: 500;
+
+.water-seg-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width var(--dur-slow) var(--ease);
 }
-.ring-detail {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  margin-top: 6px;
+
+.water-quick-actions {
   display: flex;
   gap: 6px;
-  justify-content: center;
-}
-.ring-sep {
-  opacity: 0.5;
+  flex-wrap: wrap;
 }
 
-.macro-rings-row {
-  display: flex;
-  justify-content: center;
-  gap: 22px;
-  margin: 20px 0;
-}
-.macro-ring-card {
-  text-align: center;
-  padding: 6px;
-  border-radius: 4px;
-  transition: transform 180ms var(--ease), background-color 180ms var(--ease);
-}
-@media (hover: hover) and (pointer: fine) {
-  .macro-ring-card:hover {
-    transform: translateY(-2px);
-    background: var(--bg-secondary);
-  }
-}
-.macro-ring-container {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  margin: 0 auto;
-}
-.macro-ring {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-.macro-ring .ring-bg {
-  stroke-width: 6;
-}
-.macro-ring .ring-fill {
-  stroke-width: 6;
-}
-.ring-fill.protein {
-  stroke: var(--protein-color);
-}
-.ring-fill.carbs {
-  stroke: var(--carbs-color);
-}
-.ring-fill.fats {
-  stroke: var(--fats-color);
-}
-.macro-ring .ring-fill.warning {
-  stroke: #D9541E;
-}
-.macro-ring .ring-fill.danger {
-  stroke: var(--danger);
-}
-
-.macro-ring-info {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
+.water-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-.macro-ring-value {
+  gap: 6px;
+  padding: 8px 13px;
+  min-height: 44px;
+  font-size: 0.8rem;
   font-weight: 700;
-  font-size: 0.86rem;
-  line-height: 1.1;
-  color: var(--text-primary);
-}
-.macro-ring-label {
-  color: var(--text-secondary);
-  font-size: 0.62rem;
-  display: block;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin: 1px 0;
-  line-height: 1;
-}
-.macro-ring-target {
-  color: var(--text-muted);
-  font-size: 0.6rem;
-  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition: background-color var(--dur-ui) var(--ease), color var(--dur-ui) var(--ease), transform var(--dur-ui) var(--ease);
 }
 
-.dash-stats-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin: 16px 0;
+.water-btn[data-ml] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--rule);
 }
-.dash-stat-card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  padding: 15px 12px;
-  text-align: center;
-  transition: transform 180ms var(--ease), box-shadow 180ms var(--ease), background-color 180ms var(--ease);
-}
+
 @media (hover: hover) and (pointer: fine) {
-  .dash-stat-card:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 2px 2px 0 var(--border-color);
-    background: var(--bg-tertiary);
+  .water-btn:hover {
+    background: var(--surface-2);
+  }
+  .water-btn[data-ml]:hover {
+    background: var(--accent);
+    outline: 1px solid var(--on-accent);
+    outline-offset: -3px;
+  }
+  .water-btn.btn-icon-only:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .water-btn.water-reset-btn:hover {
+    background: var(--accent);
+    border-color: var(--rule);
+    color: var(--on-accent);
   }
 }
-.dash-stat-card i,
-.dash-stat-card svg {
-  color: var(--text-primary);
-  width: 19px;
-  height: 19px;
-  margin: 0 auto 6px;
-  display: block;
-}
-.stat-value {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 1.45rem;
-  font-weight: 700;
-  display: block;
-  color: var(--text-primary);
-}
-.stat-label {
-  color: var(--text-muted);
-  font-size: 0.72rem;
-  font-weight: 500;
+
+.water-btn svg {
+  width: 15px;
+  height: 15px;
 }
 
-.dash-meals-preview {
-  margin-top: 20px;
+.water-btn:active {
+  transform: translateY(1px);
 }
+
+.water-btn.btn-icon-only {
+  min-width: 44px;
+  padding: 8px 10px;
+}
+
+/* ---------- Lower Grid: Today's Meals & 7-Day Mini Trend ---------- */
+
+.dash-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  padding-top: 24px;
+}
+
+@media (min-width: 1024px) {
+  .dash-bottom-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 44px;
+    align-items: start;
+  }
+}
+
 .dash-meals-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
 .dash-custom-macros-section {
-  margin-top: 20px;
+  margin-top: 24px;
 }
+
 .custom-macros-form {
   margin-top: 12px;
   padding: 16px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
   animation: panelReveal 240ms var(--ease);
 }
+
 .custom-macros-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -226,219 +578,80 @@
   margin-bottom: 12px;
 }
 
-.dash-micros-card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  padding: 16px;
-  margin: 16px 0;
-}
-.micros-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-.micros-title {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-weight: 700;
-  font-size: 0.92rem;
-  color: var(--text-primary);
-}
-.micros-title i,
-.micros-title svg {
-  width: 16px;
-  height: 16px;
-  color: var(--text-primary);
-}
-.micros-hint {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-.micros-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-.micro-item {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.micro-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 0.78rem;
-}
-.micro-label {
-  color: var(--text-secondary);
-  font-weight: 600;
-}
-.micro-val {
-  font-weight: 700;
-  color: var(--text-primary);
-}
-.micro-target {
-  color: var(--text-muted);
-  font-size: 0.7rem;
-  font-weight: 400;
-}
-.micro-bar-bg {
-  width: 100%;
-  height: 7px;
-  background: var(--bg-primary);
-  border: 1px solid var(--border-subtle);
-  border-radius: 4px;
-  overflow: hidden;
-}
-.micro-bar-fill {
-  height: 100%;
-  border-radius: 2px;
-  transition: width 280ms var(--ease), background-color 200ms ease;
-}
-.micro-bar-fill.fiber {
-  background: var(--success);
-}
-.micro-bar-fill.sugar {
-  background: #D9541E;
-}
-.micro-bar-fill.sugar.exceeded {
-  background: var(--danger);
-}
-.micro-bar-fill.sodium {
-  background: var(--text-primary);
-}
-.micro-bar-fill.sodium.exceeded {
-  background: var(--danger);
+/* 7-Day Mini Trend Bars */
+
+.dash-mini-trend {
+  padding-top: 8px;
 }
 
-.dash-water-card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  padding: 16px;
-  margin: 16px 0;
-}
-.water-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-.water-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.water-icon {
-  width: 20px;
-  height: 20px;
-  color: var(--text-primary);
-}
-.water-title h3 {
-  font-size: 0.95rem;
-  margin: 0;
-}
-.water-subtitle {
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-}
-.water-percent-badge {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  background: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  padding: 3px 9px;
-  border-radius: 4px;
-  transition: all var(--dur-fast) var(--ease);
-}
-.water-percent-badge.goal-reached {
-  color: #FFFFFF;
-  background: var(--success);
-  border-color: var(--border-color);
-}
-.water-percent-badge.is-bumping {
-  animation: badgePop 260ms var(--ease);
-}
-.water-progress-track {
-  width: 100%;
-  height: 9px;
-  background: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  overflow: hidden;
-  margin-bottom: 14px;
-}
-.water-progress-bar {
-  height: 100%;
-  background: #D9541E;
-  transition: width 380ms var(--ease);
-}
-.water-quick-actions {
-  display: flex;
+.mini-trend-bars {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
   gap: 8px;
-  flex-wrap: wrap;
+  height: 140px;
+  padding-bottom: 24px;
+  align-items: end;
+  border-bottom: 1px solid var(--rule);
 }
-.water-btn {
-  display: inline-flex;
+
+.mini-trend-target-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--rule-mid);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mini-trend-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: flex-end;
+  position: relative;
+}
+
+.mini-trend-track {
+  width: 100%;
+  max-width: 28px;
+  height: calc(100% - 24px);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  display: flex;
+  align-items: flex-end;
   justify-content: center;
-  gap: 6px;
-  padding: 8px 13px;
-  min-height: 38px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  color: var(--text-primary);
-  cursor: pointer;
-  touch-action: manipulation;
-  user-select: none;
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), transform 140ms var(--ease);
 }
-.water-btn[data-ml] {
-  background: #D9541E;
-  color: #FFFFFF;
-  border-color: var(--border-color);
+
+.mini-trend-fill {
+  width: 100%;
+  background: var(--ink-muted);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  transition: height var(--dur-slow) var(--ease);
 }
-.water-btn[data-ml] svg,
-.water-btn[data-ml] i {
-  color: #FFFFFF;
+
+.mini-trend-col.is-today .mini-trend-fill,
+.mini-trend-fill.over {
+  background: var(--accent);
 }
-@media (hover: hover) and (pointer: fine) {
-  .water-btn:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 2px 2px 0 var(--border-color);
+
+.mini-trend-day {
+  position: absolute;
+  bottom: -22px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.mini-trend-col.is-today .mini-trend-day {
+  color: var(--ink);
+  font-weight: 900;
+}
+
+@media (max-width: 480px) {
+  .custom-macros-grid {
+    grid-template-columns: 1fr;
   }
-  .water-btn[data-ml]:hover {
-    background: #B83E10;
-  }
-  .water-btn.btn-icon-only:hover {
-    background: var(--ink-btn-bg);
-    color: var(--ink-btn-fg);
-  }
-  .water-btn.water-reset-btn:hover {
-    background: var(--danger);
-    border-color: var(--danger);
-    color: #FFFFFF;
-  }
-}
-.water-btn i,
-.water-btn svg {
-  width: 14px;
-  height: 14px;
-}
-.water-btn:active {
-  transform: translate(1px, 1px);
-  box-shadow: none;
-}
-.water-btn.btn-icon-only {
-  padding: 8px 11px;
-  background: var(--bg-secondary);
-  color: var(--text-primary);
 }

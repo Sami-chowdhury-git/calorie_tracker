@@ -23,18 +23,17 @@ async function checkUserRateLimit(userId, action = 'gemini', maxRequests = MAX_R
   const windowStart = Math.floor(now / windowMs) * windowMs;
   const rateKey = `${action}:${userId}`;
 
-  await db.query(
+  const { rows } = await db.query(
     `INSERT INTO rate_limits (rate_key, window_start, request_count)
-     VALUES (?, ?, 1)
-     ON DUPLICATE KEY UPDATE
-       request_count = IF(window_start = VALUES(window_start), request_count + 1, 1),
-       window_start = VALUES(window_start)`,
+     VALUES ($1, $2, 1)
+     ON CONFLICT (rate_key) DO UPDATE SET
+       request_count = CASE
+         WHEN rate_limits.window_start = EXCLUDED.window_start THEN rate_limits.request_count + 1
+         ELSE 1
+       END,
+       window_start = EXCLUDED.window_start
+     RETURNING window_start, request_count`,
     [rateKey, windowStart]
-  );
-
-  const [rows] = await db.query(
-    'SELECT window_start, request_count FROM rate_limits WHERE rate_key = ?',
-    [rateKey]
   );
 
   const count = rows[0] ? Number(rows[0].request_count) : 1;

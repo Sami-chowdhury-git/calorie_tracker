@@ -31,10 +31,11 @@ module.exports = async (req, res) => {
   }
 
   try {
+    await db.ensureBaseSchema();
     const hash = await bcrypt.hash(password, 10);
     const id = crypto.randomUUID();
     await db.query(
-      'INSERT INTO users (id, name, email, password_hash) VALUES (?, ?, ?, ?)',
+      'INSERT INTO users (id, name, email, password_hash) VALUES ($1, $2, $3, $4)',
       [id, name, email, hash]
     );
 
@@ -42,7 +43,7 @@ module.exports = async (req, res) => {
     await createSession(req, res, user);
     return res.json({ success: true, user });
   } catch (err) {
-    if (err.code === 'ER_DUP_ENTRY') {
+    if (err.code === '23505') {
       return res.status(400).json({ success: false, error: 'Email already registered' });
     }
     console.error('Signup error:', err);

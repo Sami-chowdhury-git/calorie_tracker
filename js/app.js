@@ -17,6 +17,7 @@
       AICoach.init();
 
       this.bindAuthForms();
+      this.bindAccountMenu();
       this.bindNavigation();
       this.bindLegalPages();
       this.bindGlobalEvents();
@@ -33,6 +34,7 @@
         if (window.AICoach && typeof window.AICoach.resetMemory === 'function') {
           window.AICoach.resetMemory();
         }
+        this.updateAccountHeader(null);
         this.showScreen('auth');
         return;
       }
@@ -45,6 +47,7 @@
       }
 
       const profile = Store.getProfile();
+      this.updateAccountHeader(user, profile);
       if (!profile) {
         this.showScreen('onboarding');
         const ni = document.getElementById('ob-name');
@@ -54,6 +57,66 @@
         const savedView = localStorage.getItem('caltrack_current_view') || 'dashboard';
         this.navigateTo(savedView);
       }
+    },
+
+    _formatDisplayName(raw) {
+      return String(raw || '').trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ');
+    },
+
+    updateAccountHeader(user, profile) {
+      const nameEl = document.getElementById('header-user-name');
+      const emailEl = document.getElementById('account-menu-email');
+      const fullName = this._formatDisplayName(user?.name || profile?.name || 'Account');
+      if (nameEl) nameEl.textContent = fullName;
+      if (emailEl) emailEl.textContent = user?.email || 'Account settings';
+    },
+
+    bindAccountMenu() {
+      const btn = document.getElementById('account-menu-btn');
+      const menu = document.getElementById('account-menu');
+      if (!btn || !menu) return;
+
+      const closeMenu = () => {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      };
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isHidden = menu.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', String(!isHidden));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!menu.classList.contains('hidden') && !menu.contains(e.target) && !btn.contains(e.target)) {
+          closeMenu();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+          closeMenu();
+          btn.focus();
+        }
+      });
+
+      document.getElementById('account-goals-btn')?.addEventListener('click', () => {
+        closeMenu();
+        this.navigateTo('analytics');
+        setTimeout(() => {
+          document.getElementById('goals-settings-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+      });
+
+      menu.querySelectorAll('.account-menu-item').forEach(item => {
+        if (item.id !== 'account-goals-btn') {
+          item.addEventListener('click', closeMenu);
+        }
+      });
     },
 
     showScreen(screen) {
@@ -83,10 +146,10 @@
       const openTerms = () => this.showScreen('terms');
       const returnFromLegal = () => this.showScreen(this.previousScreen || 'auth');
 
-      ['nav-privacy-btn', 'landing-privacy-link', 'header-privacy-btn', 'app-privacy-link'].forEach(id => {
+      ['nav-privacy-btn', 'landing-privacy-link', 'header-privacy-btn', 'app-privacy-link', 'account-privacy-btn'].forEach(id => {
         document.getElementById(id)?.addEventListener('click', openPrivacy);
       });
-      ['nav-terms-btn', 'landing-terms-link', 'header-terms-btn', 'app-terms-link'].forEach(id => {
+      ['nav-terms-btn', 'landing-terms-link', 'header-terms-btn', 'app-terms-link', 'account-terms-btn'].forEach(id => {
         document.getElementById(id)?.addEventListener('click', openTerms);
       });
 
@@ -190,6 +253,9 @@
       const el = document.getElementById(view + '-view');
       if (el) el.classList.add('active');
 
+      const footer = document.getElementById('app-footer');
+      if (footer) footer.classList.toggle('hidden', view === 'coach');
+
       switch (view) {
         case 'dashboard': Dashboard.refresh(); break;
         case 'diary': Diary.render(); break;
@@ -203,6 +269,7 @@
 
     bindGlobalEvents() {
       document.addEventListener('onboarding-complete', () => {
+        this.updateAccountHeader(Auth.getCurrentUser(), Store.getProfile());
         this.showScreen('app');
         this.navigateTo('dashboard');
         Utils.showToast('Your targets are saved. Ready to log meals.', 'success', 4000);
@@ -231,17 +298,27 @@
     initTheme() {
       const stored = localStorage.getItem('caltrack_theme');
       const saved = stored === 'dark' ? 'dark' : 'cream';
-      document.documentElement.setAttribute('data-theme', saved);
-      this.updateThemeIcon(saved);
+      const applyTheme = (theme) => {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('caltrack_theme', theme);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#111111' : '#F3EEE3');
+        this.updateThemeIcon(theme);
+        if (this.currentView === 'analytics' && window.Analytics) {
+          window.Analytics.refresh();
+        }
+      };
+
+      applyTheme(saved);
 
       document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
         const current = document.documentElement.getAttribute('data-theme') || 'cream';
         const next = current === 'dark' ? 'cream' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem('caltrack_theme', next);
-        this.updateThemeIcon(next);
-        if (this.currentView === 'analytics' && window.Analytics) {
-          window.Analytics.refresh();
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduceMotion && typeof document.startViewTransition === 'function') {
+          document.startViewTransition(() => applyTheme(next));
+        } else {
+          applyTheme(next);
         }
       });
     },
@@ -290,9 +367,9 @@
       okBtn.textContent = confirmText || 'Confirm';
 
       if (confirmText === 'Delete Everything') {
-        okBtn.style.background = 'var(--danger)';
-        okBtn.style.color = '#FFFFFF';
-        okBtn.style.borderColor = 'var(--danger)';
+        okBtn.style.background = 'var(--accent)';
+        okBtn.style.color = 'var(--on-accent)';
+        okBtn.style.borderColor = 'var(--rule)';
       } else {
         okBtn.style.background = '';
         okBtn.style.color = '';

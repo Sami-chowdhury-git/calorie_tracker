@@ -1,83 +1,39 @@
+/* ==========================================================================
+   MacroLens — Dark Mode Semantic Tokens (Single Source of Truth)
+   ========================================================================== */
+
 [data-theme='dark'] {
-  --bg-primary: #111111;
-  --bg-secondary: #1B1B1B;
-  --bg-tertiary: #262626;
-  --bg-card: #1B1B1B;
-  --bg-input: #111111;
+  --bg: #111111;
+  --surface: #1B1B1B;
+  --surface-2: #262626;
+  --ink: #F3EEE3;
+  --ink-muted: #A8A296;
+  --rule: #F3EEE3;
+  --accent: #D9541E;
+  --on-accent: #111111;
 
-  --accent-primary: #D9541E;
-  --accent-hover: #E86733;
-  --accent-text: #F07342;
-  --accent-secondary: #F07342;
-  --accent-tertiary: #F3EEE3;
+  --rule-hairline: rgba(243, 238, 227, 0.18);
+  --rule-mid: rgba(243, 238, 227, 0.36);
+  --ink-soft: rgba(243, 238, 227, 0.8);
   --accent-soft: rgba(217, 84, 30, 0.2);
+  --scrim: rgba(17, 17, 17, 0.78);
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.55);
 
-  --ink-btn-bg: #F3EEE3;
-  --ink-btn-fg: #111111;
-  --ink-btn-hover: #FFFFFF;
-
-  --text-primary: #F3EEE3;
-  --text-secondary: #D7D1C4;
-  --text-muted: #A8A296;
-
-  --warning: #D9541E;
-  --danger: #EF4444;
-  --success: #4ADE80;
-
-  --protein-color: #D9541E;
-  --carbs-color: #F3EEE3;
-  --fats-color: #A89F91;
-
-  --ring-track: #2A2A2A;
-  --chart-grid: rgba(243, 238, 227, 0.12);
-  --chart-tick: #D7D1C4;
-
-  --border-color: #F3EEE3;
-  --border-subtle: rgba(243, 238, 227, 0.22);
-  --border-color-strong: #F3EEE3;
+  --ink-btn-hover: #2E2E2E;
 }
 
-body,
-.card,
-.modal,
-.app-header,
-.bottom-nav,
-.btn,
-.input-field,
-.landing-auth-card,
-.feature-cell {
-  transition: background-color 240ms var(--ease), color 240ms var(--ease), border-color 240ms var(--ease);
+[data-theme='dark'] input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
 }
 
-[data-theme='dark'] .btn-primary,
-[data-theme='dark'] .fab,
-[data-theme='dark'] .water-btn[data-ml],
-[data-theme='dark'] .meal-add-btn,
-[data-theme='dark'] .coach-send-btn {
-  background: #D9541E;
-  color: #FFFFFF;
-  border-color: #F3EEE3;
+[data-theme='dark'] select option {
+  background: var(--surface);
+  color: var(--ink);
 }
 
-[data-theme='dark'] .btn-primary:hover:not(:disabled),
-[data-theme='dark'] .fab:hover,
-[data-theme='dark'] .water-btn[data-ml]:hover,
-[data-theme='dark'] .meal-add-btn:hover:not(:disabled),
-[data-theme='dark'] .coach-send-btn:hover:not(:disabled) {
-  background: #B83E10;
-}
-
-[data-theme='dark'] .toast {
-  background: #1B1B1B;
-  box-shadow: 2px 2px 0 #F3EEE3;
-}
-
-[data-theme='dark'] ::-webkit-scrollbar-track {
-  background: #111111;
-}
-[data-theme='dark'] ::-webkit-scrollbar-thumb {
-  background: #524E46;
-}
-[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
-  background: #F3EEE3;
+[data-theme='dark'] .btn-primary:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+  outline: 1px solid var(--on-accent);
+  outline-offset: -4px;
 }

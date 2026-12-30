@@ -492,7 +492,7 @@ window.MealLogger = {
           const rmIngBtn = document.createElement('button');
           rmIngBtn.type = 'button';
           rmIngBtn.className = 'parsed-item-remove-btn';
-          rmIngBtn.style.cssText = 'position:static; margin-left:6px; padding:3px; color:var(--danger);';
+          rmIngBtn.style.cssText = 'position:static; margin-left:6px; padding:3px; color:var(--ink);';
           rmIngBtn.title = 'Remove ingredient';
           rmIngBtn.setAttribute('aria-label', `Remove ${ing.name}`);
           rmIngBtn.addEventListener('click', () => this.removeIngredient(i, j));

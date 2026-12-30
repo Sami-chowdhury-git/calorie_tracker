@@ -30,18 +30,18 @@ async function getSigningSecret() {
     CREATE TABLE IF NOT EXISTS app_secrets (
       key_name VARCHAR(64) PRIMARY KEY,
       secret_value VARCHAR(128) NOT NULL,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
     )
   `);
 
   const generated = crypto.randomBytes(32).toString('hex');
   await db.query(
-    'INSERT IGNORE INTO app_secrets (key_name, secret_value) VALUES (?, ?)',
+    'INSERT INTO app_secrets (key_name, secret_value) VALUES ($1, $2) ON CONFLICT (key_name) DO NOTHING',
     ['session_hmac_key', generated]
   );
 
-  const [rows] = await db.query(
-    'SELECT secret_value FROM app_secrets WHERE key_name = ?',
+  const { rows } = await db.query(
+    'SELECT secret_value FROM app_secrets WHERE key_name = $1',
     ['session_hmac_key']
   );
 
@@ -154,17 +154,7 @@ let sessionsTableReady = false;
 
 async function ensureSessionsTable() {
   if (sessionsTableReady) return;
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS sessions (
-      id VARCHAR(64) PRIMARY KEY,
-      user_id VARCHAR(36) NOT NULL,
-      expires_at BIGINT NOT NULL,
-      revoked TINYINT(1) NOT NULL DEFAULT 0,
-      created_at BIGINT NOT NULL,
-      INDEX idx_sessions_user_exp (user_id, expires_at),
-      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-    )
-  `);
+  await db.ensureBaseSchema();
   sessionsTableReady = true;
 }
 
@@ -178,12 +168,12 @@ async function createSession(req, res, user) {
   const expiresAtMs = expSec * 1000;
 
   await db.query(
-    'INSERT INTO sessions (id, user_id, expires_at, revoked, created_at) VALUES (?, ?, ?, 0, ?)',
+    'INSERT INTO sessions (id, user_id, expires_at, revoked, created_at) VALUES ($1, $2, $3, 0, $4)',
     [sessionId, user.id, expiresAtMs, nowMs]
   );
 
   // Opportunistic cleanup of expired sessions for this user
-  db.query('DELETE FROM sessions WHERE user_id = ? AND (expires_at < ? OR revoked = 1)', [user.id, nowMs - 86400000]).catch(() => {});
+  db.query('DELETE FROM sessions WHERE user_id = $1 AND (expires_at < $2 OR revoked = 1)', [user.id, nowMs - 86400000]).catch(() => {});
 
   const token = signJwt(
     {
@@ -218,11 +208,11 @@ async function authenticateRequest(req) {
 
   try {
     const nowMs = Date.now();
-    const [rows] = await db.query(
+    const { rows } = await db.query(
       `SELECT s.id AS session_id, s.user_id, s.expires_at, s.revoked, u.name, u.email
        FROM sessions s
        JOIN users u ON u.id = s.user_id
-       WHERE s.id = ? AND s.user_id = ?`,
+       WHERE s.id = $1 AND s.user_id = $2`,
       [payload.jti, payload.sub]
     );
 
@@ -237,7 +227,7 @@ async function authenticateRequest(req) {
       sessionId: row.session_id
     };
   } catch (err) {
-    if (err.code === 'ER_NO_SUCH_TABLE') {
+    if (err.code === '42P01') {
       await ensureSessionsTable();
       return null;
     }
@@ -257,7 +247,7 @@ async function revokeSession(req, res) {
     const payload = verifyJwt(token, secret);
     if (payload?.jti) {
       await ensureSessionsTable();
-      await db.query('UPDATE sessions SET revoked = 1 WHERE id = ?', [payload.jti]);
+      await db.query('UPDATE sessions SET revoked = 1 WHERE id = $1', [payload.jti]);
     }
   } catch {
     // Ignore errors during logout cleanup

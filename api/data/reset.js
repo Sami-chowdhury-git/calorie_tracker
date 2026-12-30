@@ -14,14 +14,13 @@ module.exports = async (req, res) => {
   const userId = user.id;
 
   try {
-    await db.query('DELETE FROM profiles WHERE user_id = ?', [userId]);
-    await db.query('DELETE FROM diary_entries WHERE user_id = ?', [userId]);
-    await db.query('DELETE FROM diary_items WHERE user_id = ?', [userId]).catch(() => {});
-    await db.query('DELETE FROM water_entries WHERE user_id = ?', [userId]).catch(() => {});
-    await db.query('DELETE FROM weight_logs WHERE user_id = ?', [userId]);
-    await db.query('DELETE FROM user_stats WHERE user_id = ?', [userId]);
-    await db.query('DELETE FROM coach_conversations WHERE user_id = ?', [userId]);
-    await db.query('DELETE FROM coach_threads WHERE user_id = ?', [userId]).catch(() => {});
+    await db.ensureBaseSchema();
+    await db.query('DELETE FROM profiles WHERE user_id = $1', [userId]);
+    await db.query('DELETE FROM diary_items WHERE user_id = $1', [userId]);
+    await db.query('DELETE FROM water_entries WHERE user_id = $1', [userId]);
+    await db.query('DELETE FROM weight_logs WHERE user_id = $1', [userId]);
+    await db.query('DELETE FROM user_stats WHERE user_id = $1', [userId]);
+    await db.query('DELETE FROM coach_threads WHERE user_id = $1', [userId]);
     return res.json({ success: true });
   } catch (err) {
     console.error('Reset error:', err);

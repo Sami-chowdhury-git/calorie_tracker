@@ -52,7 +52,7 @@ window.Diary = {
     const diary = Store.getDiary(this.currentDate);
     const t = Store.getDayTotals(this.currentDate);
 
-    document.getElementById('diary-total-calories').textContent = t.calories;
+    document.getElementById('diary-total-calories').textContent = Utils.formatNum(t.calories);
     document.getElementById('diary-total-protein').textContent = Math.round(t.protein);
     document.getElementById('diary-total-carbs').textContent = Math.round(t.carbs);
     document.getElementById('diary-total-fat').textContent = Math.round(t.fat);
@@ -71,18 +71,12 @@ window.Diary = {
       if (items.length === 0) {
         const emptyP = document.createElement('p');
         emptyP.className = 'meal-empty';
-        emptyP.textContent = 'No items logged';
+        emptyP.textContent = 'No items logged.';
         container.appendChild(emptyP);
         return;
       }
 
       items.forEach(item => {
-        const microParts = [];
-        if (item.fiber) microParts.push(`Fib:${Math.round(item.fiber * 10) / 10}g`);
-        if (item.sugar) microParts.push(`Sug:${Math.round(item.sugar * 10) / 10}g`);
-        if (item.sodium) microParts.push(`Sod:${Math.round(item.sodium)}mg`);
-        const microStr = microParts.length ? ` | ${microParts.join(' ')}` : '';
-
         const row = document.createElement('div');
         row.className = 'meal-item';
         row.dataset.id = item.id;
@@ -96,16 +90,43 @@ window.Diary = {
 
         const servEl = document.createElement('span');
         servEl.className = 'meal-item-serving';
-        servEl.textContent = `${item.serving || ''} | P:${Math.round(item.protein || 0)}g C:${Math.round(item.carbs || 0)}g F:${Math.round(item.fat || 0)}g${microStr}`;
+        const microNotes = [];
+        if (item.fiber) microNotes.push(`Fib ${Math.round(item.fiber * 10) / 10}g`);
+        if (item.sugar) microNotes.push(`Sug ${Math.round(item.sugar * 10) / 10}g`);
+        if (item.sodium) microNotes.push(`Sod ${Math.round(item.sodium)}mg`);
+        const baseServing = item.serving || '1 serving';
+        servEl.textContent = microNotes.length ? `${baseServing} · ${microNotes.join(' · ')}` : baseServing;
 
         info.appendChild(nameEl);
         info.appendChild(servEl);
 
+        const macroCols = document.createElement('div');
+        macroCols.className = 'meal-item-macro-cols';
+
+        const makeCol = (val, lbl) => {
+          const col = document.createElement('div');
+          col.className = 'meal-macro-col';
+          const vEl = document.createElement('span');
+          vEl.className = 'macro-col-val';
+          vEl.textContent = `${Math.round(val || 0)}g`;
+          const lEl = document.createElement('span');
+          lEl.className = 'macro-col-lbl';
+          lEl.textContent = lbl;
+          col.appendChild(vEl);
+          col.appendChild(lEl);
+          return col;
+        };
+
+        macroCols.appendChild(makeCol(item.protein, 'P'));
+        macroCols.appendChild(makeCol(item.carbs, 'C'));
+        macroCols.appendChild(makeCol(item.fat, 'F'));
+
         const calsEl = document.createElement('span');
         calsEl.className = 'meal-item-cals';
-        calsEl.textContent = String(Math.round(item.calories || 0));
+        calsEl.textContent = `${Math.round(item.calories || 0)} kcal`;
 
         const delBtn = document.createElement('button');
+        delBtn.type = 'button';
         delBtn.className = 'meal-item-delete icon-btn';
         delBtn.title = 'Remove';
         delBtn.setAttribute('aria-label', `Remove ${item.name || 'item'}`);
@@ -113,6 +134,7 @@ window.Diary = {
         delBtn.appendChild(this._createTrashSvg());
 
         row.appendChild(info);
+        row.appendChild(macroCols);
         row.appendChild(calsEl);
         row.appendChild(delBtn);
         container.appendChild(row);
@@ -127,6 +149,29 @@ window.Diary = {
     this.render();
     if (dateStr === Utils.todayStr()) Dashboard.refresh();
     Utils.showToast('Item removed', 'info');
+  },
+
+  quickReaddRecent(index) {
+    const item = this._recentItems[index];
+    if (!item) return;
+    const mealType = item.mealType || 'snacks';
+    Store.addDiaryItem(this.currentDate, mealType, {
+      name: item.name || 'Food item',
+      calories: Math.round(item.calories || 0),
+      protein: Number(item.protein || 0),
+      carbs: Number(item.carbs || 0),
+      fat: Number(item.fat || 0),
+      fiber: Number(item.fiber || 0),
+      sugar: Number(item.sugar || 0),
+      sodium: Math.round(item.sodium || 0),
+      serving: item.serving || '1 serving',
+      ingredients: Array.isArray(item.ingredients) ? item.ingredients : [],
+      imageDataUrl: item.imageDataUrl || null
+    });
+    this.render();
+    if (this.currentDate === Utils.todayStr() && window.Dashboard) Dashboard.refresh();
+    document.dispatchEvent(new CustomEvent('check-achievements'));
+    Utils.showToast(`${item.name || 'Food item'} added to ${mealType}`, 'success', 2000);
   },
 
   renderRecentFoods() {
@@ -147,23 +192,35 @@ window.Diary = {
 
     recent.forEach((item, i) => {
       const dateLabel = item.date === Utils.todayStr() ? 'Today' : Utils.formatShortDate(item.date);
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'frequent-food-card';
-      card.style.textAlign = 'left';
-      card.addEventListener('click', () => this.showRecentDetail(i));
+      const row = document.createElement('div');
+      row.className = 'recent-food-row';
+
+      const detailBtn = document.createElement('button');
+      detailBtn.type = 'button';
+      detailBtn.className = 'recent-food-main';
+      detailBtn.addEventListener('click', () => this.showRecentDetail(i));
 
       const nameEl = document.createElement('span');
       nameEl.className = 'ff-name';
       nameEl.textContent = item.name || 'Food item';
 
-      const calEl = document.createElement('span');
-      calEl.className = 'ff-cal';
-      calEl.textContent = `${Math.round(item.calories || 0)} kcal | ${dateLabel}`;
+      const metaEl = document.createElement('span');
+      metaEl.className = 'ff-cal';
+      metaEl.textContent = `${Math.round(item.calories || 0)} kcal · P ${Math.round(item.protein || 0)}g · ${dateLabel}`;
 
-      card.appendChild(nameEl);
-      card.appendChild(calEl);
-      container.appendChild(card);
+      detailBtn.appendChild(nameEl);
+      detailBtn.appendChild(metaEl);
+
+      const readdBtn = document.createElement('button');
+      readdBtn.type = 'button';
+      readdBtn.className = 'btn btn-ghost btn-sm recent-readd-btn';
+      readdBtn.textContent = '+ Re-add';
+      readdBtn.setAttribute('aria-label', `Re-add ${item.name || 'food'}`);
+      readdBtn.addEventListener('click', () => this.quickReaddRecent(i));
+
+      row.appendChild(detailBtn);
+      row.appendChild(readdBtn);
+      container.appendChild(row);
     });
   },
 
@@ -187,37 +244,37 @@ window.Diary = {
     const macrosContainer = document.getElementById('recent-detail-macros');
     macrosContainer.textContent = '';
 
-    const grid = document.createElement('div');
-    grid.style.cssText = 'display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; text-align:center;';
+    const strip = document.createElement('div');
+    strip.className = 'recent-detail-strip';
 
     const boxes = [
-      { value: String(Math.round(item.calories || 0)), label: 'kcal', color: 'var(--accent-text)' },
-      { value: `${parseFloat((item.protein || 0).toFixed(1))}g`, label: 'Protein', color: 'var(--accent-text)' },
-      { value: `${parseFloat((item.carbs || 0).toFixed(1))}g`, label: 'Carbs', color: 'var(--text-primary)' },
-      { value: `${parseFloat((item.fat || 0).toFixed(1))}g`, label: 'Fat', color: 'var(--fats-color)' }
+      { value: String(Math.round(item.calories || 0)), label: 'kcal' },
+      { value: `${parseFloat((item.protein || 0).toFixed(1))}g`, label: 'Protein' },
+      { value: `${parseFloat((item.carbs || 0).toFixed(1))}g`, label: 'Carbs' },
+      { value: `${parseFloat((item.fat || 0).toFixed(1))}g`, label: 'Fat' }
     ];
 
     boxes.forEach(b => {
-      const card = document.createElement('div');
-      card.style.cssText = 'background:var(--bg-primary); padding:10px 6px; border-radius:4px; border:1px solid var(--border-color);';
-      const valEl = document.createElement('div');
-      valEl.style.cssText = `font-size:1.05rem; font-weight:700; color:${b.color}; font-variant-numeric:tabular-nums;`;
+      const cell = document.createElement('div');
+      cell.className = 'recent-detail-cell';
+      const valEl = document.createElement('span');
+      valEl.className = 'recent-detail-val';
       valEl.textContent = b.value;
-      const lblEl = document.createElement('div');
-      lblEl.style.cssText = 'font-size:0.7rem; color:var(--text-muted); margin-top:2px;';
+      const lblEl = document.createElement('span');
+      lblEl.className = 'recent-detail-lbl';
       lblEl.textContent = b.label;
-      card.appendChild(valEl);
-      card.appendChild(lblEl);
-      grid.appendChild(card);
+      cell.appendChild(valEl);
+      cell.appendChild(lblEl);
+      strip.appendChild(cell);
     });
 
     const metaEl = document.createElement('div');
-    metaEl.style.cssText = 'margin-top:8px; font-size:0.78rem; color:var(--text-secondary); text-align:center;';
+    metaEl.className = 'recent-detail-meta';
     const mealName = item.mealType ? item.mealType.charAt(0).toUpperCase() + item.mealType.slice(1) : '';
     const dateName = item.date === Utils.todayStr() ? 'Today' : Utils.formatShortDate(item.date);
-    metaEl.textContent = `${item.serving || ''} | ${mealName} | ${dateName}`;
+    metaEl.textContent = `${item.serving || '1 serving'} · ${mealName} · ${dateName}`;
 
-    macrosContainer.appendChild(grid);
+    macrosContainer.appendChild(strip);
     macrosContainer.appendChild(metaEl);
 
     const ingContainer = document.getElementById('recent-detail-ingredients');
@@ -225,25 +282,24 @@ window.Diary = {
 
     if (item.ingredients && item.ingredients.length > 0) {
       const heading = document.createElement('div');
-      heading.style.cssText = 'font-weight:700; font-size:0.85rem; color:var(--text-primary); margin-bottom:8px;';
+      heading.className = 'recent-detail-ing-head';
       heading.textContent = 'Ingredients';
       ingContainer.appendChild(heading);
 
       item.ingredients.forEach(ing => {
         const row = document.createElement('div');
-        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border-subtle); font-size:0.8rem;';
+        row.className = 'recent-detail-ing-row';
 
         const left = document.createElement('span');
-        left.style.color = 'var(--text-primary)';
         left.textContent = ing.name || 'Ingredient';
 
         const right = document.createElement('span');
-        right.style.cssText = 'color:var(--text-muted); font-size:0.75rem; font-variant-numeric:tabular-nums;';
+        right.className = 'recent-detail-ing-vals';
         const w = ing.serving || (ing.weight_grams ? `${ing.weight_grams}g` : '');
         const p = Number(ing.protein || 0).toFixed(1);
         const c = Number(ing.carbs || 0).toFixed(1);
         const f = Number(ing.fat || 0).toFixed(1);
-        right.textContent = `${w} | ${ing.calories || 0} kcal | P:${p}g C:${c}g F:${f}g`;
+        right.textContent = `${w} · ${ing.calories || 0} kcal · P:${p}g C:${c}g F:${f}g`;
 
         row.appendChild(left);
         row.appendChild(right);
@@ -251,7 +307,7 @@ window.Diary = {
       });
     } else {
       const empty = document.createElement('p');
-      empty.style.cssText = 'font-size:0.8rem; color:var(--text-muted); text-align:center;';
+      empty.className = 'meal-empty';
       empty.textContent = 'No ingredient breakdown available.';
       ingContainer.appendChild(empty);
     }

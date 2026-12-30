@@ -6,36 +6,40 @@ window.Analytics = {
   _getThemePalette() {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     const styles = getComputedStyle(document.documentElement);
+    const val = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
     return {
       isDark,
-      text: styles.getPropertyValue('--text-primary').trim() || (isDark ? '#F3EEE3' : '#111111'),
-      muted: styles.getPropertyValue('--text-muted').trim() || (isDark ? '#A8A296' : '#524E46'),
-      cardBg: styles.getPropertyValue('--bg-secondary').trim() || (isDark ? '#1B1B1B' : '#FFFFFF'),
-      accent: '#D9541E',
-      grid: isDark ? 'rgba(243, 238, 227, 0.14)' : 'rgba(17, 17, 17, 0.1)',
-      border: isDark ? '#F3EEE3' : '#111111',
-      targetFill: isDark ? 'rgba(243, 238, 227, 0.14)' : 'rgba(17, 17, 17, 0.08)',
-      targetBorder: isDark ? 'rgba(243, 238, 227, 0.48)' : 'rgba(17, 17, 17, 0.42)',
-      tooltipBg: isDark ? '#F3EEE3' : '#111111',
-      tooltipFg: isDark ? '#111111' : '#FFFFFF'
+      ink: val('--ink', isDark ? '#F3EEE3' : '#111111'),
+      muted: val('--ink-muted', isDark ? '#A8A296' : '#4B4740'),
+      accent: val('--accent', '#D9541E'),
+      accentSoft: val('--accent-soft', 'rgba(217, 84, 30, 0.14)'),
+      surface: val('--surface', isDark ? '#1B1B1B' : '#FFFFFF'),
+      bg: val('--bg', isDark ? '#111111' : '#F3EEE3'),
+      ruleHairline: val('--rule-hairline', isDark ? 'rgba(243, 238, 227, 0.18)' : 'rgba(17, 17, 17, 0.18)'),
+      rule: val('--rule', isDark ? '#F3EEE3' : '#111111')
     };
   },
 
   init() {
-    document.getElementById('weight-period-7').addEventListener('click', () => {
+    document.getElementById('weight-period-7')?.addEventListener('click', () => {
       this.weightPeriod = 7;
-      document.getElementById('weight-period-7').classList.add('active');
-      document.getElementById('weight-period-30').classList.remove('active');
-      this.renderWeightChart();
-    });
-    document.getElementById('weight-period-30').addEventListener('click', () => {
-      this.weightPeriod = 30;
-      document.getElementById('weight-period-30').classList.add('active');
-      document.getElementById('weight-period-7').classList.remove('active');
+      document.getElementById('weight-period-7')?.classList.add('active');
+      document.getElementById('weight-period-30')?.classList.remove('active');
       this.renderWeightChart();
     });
 
-    document.getElementById('weight-log-btn').addEventListener('click', () => {
+    document.getElementById('weight-period-30')?.addEventListener('click', () => {
+      this.weightPeriod = 30;
+      document.getElementById('weight-period-30')?.classList.add('active');
+      document.getElementById('weight-period-7')?.classList.remove('active');
+      this.renderWeightChart();
+    });
+
+    document.getElementById('weight-empty-focus-btn')?.addEventListener('click', () => {
+      document.getElementById('weight-input')?.focus();
+    });
+
+    document.getElementById('weight-log-btn')?.addEventListener('click', () => {
       const profile = Store.getProfile();
       const unit = profile?.weightUnit === 'lbs' ? 'lbs' : 'kg';
       const rawVal = parseFloat(document.getElementById('weight-input').value);
@@ -58,9 +62,7 @@ window.Analytics = {
 
     const exportModal = document.getElementById('export-report-modal');
     document.getElementById('export-report-btn')?.addEventListener('click', () => {
-      if (exportModal) {
-        exportModal.classList.remove('hidden');
-      }
+      if (exportModal) exportModal.classList.remove('hidden');
     });
 
     document.getElementById('export-modal-close')?.addEventListener('click', () => {
@@ -124,42 +126,48 @@ window.Analytics = {
         labels,
         datasets: [
           {
+            type: 'bar',
             label: 'Consumed',
             data: consumed,
             backgroundColor: p.accent,
-            borderColor: p.border,
-            borderWidth: 1,
-            borderRadius: 3,
-            barPercentage: 0.56
+            borderWidth: 0,
+            borderRadius: 2,
+            barPercentage: 0.56,
+            order: 2
           },
           {
-            label: 'Target',
+            type: 'line',
+            label: 'Daily Target',
             data: targets,
-            backgroundColor: p.targetFill,
-            borderColor: p.targetBorder,
-            borderWidth: 1,
-            borderRadius: 3,
-            barPercentage: 0.56
+            borderColor: p.ink,
+            borderDash: [5, 5],
+            borderWidth: 1.5,
+            pointRadius: 0,
+            pointHoverRadius: 0,
+            fill: false,
+            tension: 0,
+            order: 1
           }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 260, easing: 'easeOutQuart' },
+        animation: { duration: 280, easing: 'easeOutQuart' },
         plugins: {
           legend: {
             labels: {
-              color: p.text,
-              font: { family: 'Inter', size: 11, weight: '600' },
-              boxWidth: 12,
-              padding: 16
+              color: p.ink,
+              font: { family: 'Archivo', size: 11, weight: '600' },
+              boxWidth: 14,
+              padding: 16,
+              usePointStyle: false
             }
           },
           tooltip: {
-            backgroundColor: p.tooltipBg,
-            titleColor: p.tooltipFg,
-            bodyColor: p.tooltipFg,
+            backgroundColor: p.ink,
+            titleColor: p.bg,
+            bodyColor: p.bg,
             borderColor: p.accent,
             borderWidth: 1,
             cornerRadius: 4,
@@ -169,14 +177,14 @@ window.Analytics = {
         },
         scales: {
           x: {
-            grid: { color: p.grid, drawBorder: true, borderColor: p.border },
-            border: { color: p.border, width: 1 },
-            ticks: { color: p.text, font: { family: 'Inter', size: 11 } }
+            grid: { display: false },
+            border: { display: false },
+            ticks: { color: p.muted, font: { family: 'Archivo', size: 11, weight: '600' } }
           },
           y: {
-            grid: { color: p.grid },
-            border: { color: p.border, width: 1 },
-            ticks: { color: p.text, font: { family: 'Inter', size: 11 } },
+            grid: { color: p.ruleHairline },
+            border: { display: false },
+            ticks: { color: p.muted, font: { family: 'Archivo', size: 11, weight: '600' } },
             beginAtZero: true
           }
         }
@@ -186,7 +194,9 @@ window.Analytics = {
 
   renderWeightChart() {
     const canvas = document.getElementById('weight-chart-canvas');
-    if (!canvas || typeof Chart === 'undefined') return;
+    const emptyEl = document.getElementById('weight-empty-state');
+    const chartSubtitle = document.getElementById('weight-chart-subtitle');
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const profile = Store.getProfile();
     const unit = profile?.weightUnit === 'lbs' ? 'lbs' : 'kg';
@@ -195,22 +205,19 @@ window.Analytics = {
     const filtered = log.filter(e => e.date >= cutoff).sort((a, b) => a.date.localeCompare(b.date));
     const p = this._getThemePalette();
 
-    if (this.weightChart) this.weightChart.destroy();
+    if (this.weightChart) {
+      this.weightChart.destroy();
+      this.weightChart = null;
+    }
 
     if (filtered.length === 0) {
-      this.weightChart = new Chart(ctx, {
-        type: 'line',
-        data: { labels: ['No data yet'], datasets: [{ data: [0], borderColor: 'transparent' }] },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: { duration: 240 },
-          plugins: { legend: { display: false }, tooltip: { enabled: false } },
-          scales: { x: { display: false }, y: { display: false } }
-        }
-      });
+      if (emptyEl) emptyEl.classList.remove('hidden');
+      if (chartSubtitle) chartSubtitle.textContent = 'Log your weight to see a trend';
       return;
     }
+
+    if (emptyEl) emptyEl.classList.add('hidden');
+    if (typeof Chart === 'undefined') return;
 
     const labels = filtered.map(e => {
       const d = new Date(e.date + 'T12:00:00');
@@ -218,7 +225,6 @@ window.Analytics = {
     });
     const weights = filtered.map(e => (unit === 'lbs' ? window.Nutrition.kgToLbs(e.weight) : e.weight));
 
-    const chartSubtitle = document.getElementById('weight-chart-subtitle');
     if (chartSubtitle) {
       if (filtered.length >= 2) {
         const change = (weights[weights.length - 1] - weights[0]).toFixed(1);
@@ -237,20 +243,12 @@ window.Analytics = {
           label: `Weight (${unit})`,
           data: weights,
           borderColor: p.accent,
-          backgroundColor: (context) => {
-            const ch = context.chart;
-            const { ctx: c, chartArea } = ch;
-            if (!chartArea) return 'transparent';
-            const g = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-            g.addColorStop(0, 'rgba(217, 84, 30, 0.16)');
-            g.addColorStop(1, 'rgba(217, 84, 30, 0.01)');
-            return g;
-          },
+          backgroundColor: p.accentSoft,
           borderWidth: 2,
-          fill: true,
-          tension: 0.25,
+          fill: false,
+          tension: 0.2,
           pointBackgroundColor: p.accent,
-          pointBorderColor: p.border,
+          pointBorderColor: p.rule,
           pointBorderWidth: 1.5,
           pointRadius: 4,
           pointHoverRadius: 6
@@ -259,13 +257,13 @@ window.Analytics = {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 260, easing: 'easeOutQuart' },
+        animation: { duration: 280, easing: 'easeOutQuart' },
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: p.tooltipBg,
-            titleColor: p.tooltipFg,
-            bodyColor: p.tooltipFg,
+            backgroundColor: p.ink,
+            titleColor: p.bg,
+            bodyColor: p.bg,
             borderColor: p.accent,
             borderWidth: 1,
             cornerRadius: 4,
@@ -274,14 +272,14 @@ window.Analytics = {
         },
         scales: {
           x: {
-            grid: { color: p.grid },
-            border: { color: p.border, width: 1 },
-            ticks: { color: p.text, font: { family: 'Inter', size: 11 } }
+            grid: { display: false },
+            border: { display: false },
+            ticks: { color: p.muted, font: { family: 'Archivo', size: 11, weight: '600' } }
           },
           y: {
-            grid: { color: p.grid },
-            border: { color: p.border, width: 1 },
-            ticks: { color: p.text, font: { family: 'Inter', size: 11 } }
+            grid: { color: p.ruleHairline },
+            border: { display: false },
+            ticks: { color: p.muted, font: { family: 'Archivo', size: 11, weight: '600' } }
           }
         }
       }
@@ -320,17 +318,23 @@ window.Analytics = {
     document.getElementById('consistency-score').textContent = days > 0 ? `${consistencyPct}%` : '--';
 
     const calChange = document.getElementById('avg-cal-change');
-    if (calChange && lastAvgC > 0 && avgC > 0) {
-      const pct = Math.round(((avgC - lastAvgC) / lastAvgC) * 100);
-      calChange.textContent = `${pct >= 0 ? '+' : ''}${pct}% vs last week`;
-      calChange.style.color = pct >= 0 ? 'var(--accent-text)' : 'var(--success)';
+    if (calChange) {
+      if (lastAvgC > 0 && avgC > 0) {
+        const pct = Math.round(((avgC - lastAvgC) / lastAvgC) * 100);
+        calChange.textContent = `${pct >= 0 ? '+' : ''}${pct}% vs last week`;
+      } else {
+        calChange.textContent = days > 0 ? `${days} logged ${days === 1 ? 'day' : 'days'} this week` : 'Last 7 logged days';
+      }
     }
 
     const protChange = document.getElementById('avg-prot-change');
-    if (protChange && profile.protein) {
-      const diff = avgP - profile.protein;
-      protChange.textContent = `${diff >= 0 ? '+' : ''}${diff}g vs target`;
-      protChange.style.color = diff >= 0 ? 'var(--success)' : 'var(--accent-text)';
+    if (protChange) {
+      if (profile.protein && avgP > 0) {
+        const diff = avgP - profile.protein;
+        protChange.textContent = `${diff >= 0 ? '+' : ''}${diff}g vs ${profile.protein}g target`;
+      } else {
+        protChange.textContent = `Target ${profile.protein || 150}g / day`;
+      }
     }
 
     const conDetail = document.getElementById('consistency-detail');

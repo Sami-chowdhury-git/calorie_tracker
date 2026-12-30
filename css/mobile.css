@@ -137,49 +137,15 @@
   }
 
   .dash-greeting {
-    padding: 68px 0 4px;
+    margin-top: 60px;
+    padding: 12px 0 14px;
   }
   .dash-greeting h2 {
-    font-size: 1.2rem;
+    font-size: 1.25rem;
   }
 
-  .calorie-ring-container {
-    width: 180px;
-    height: 180px;
-    margin: 16px auto;
-  }
-  .ring-remaining {
-    font-size: 1.9rem;
-  }
-  .ring-label {
-    font-size: 0.74rem;
-  }
-  .ring-detail {
-    font-size: 0.66rem;
-    gap: 4px;
-  }
-
-  .macro-rings-row {
-    gap: 12px;
-    margin: 16px 0;
-  }
-  .macro-ring-container {
-    width: 78px;
-    height: 78px;
-  }
-  .macro-ring-value {
-    font-size: 0.76rem;
-  }
-  .macro-ring-label {
-    font-size: 0.56rem;
-  }
-  .macro-ring-target {
-    font-size: 0.54rem;
-  }
-
-  .micros-grid {
-    grid-template-columns: 1fr;
-    gap: 10px;
+  .hero-kcal-value {
+    font-size: clamp(3.6rem, 17vw, 5.2rem);
   }
 
   .water-quick-actions {
@@ -188,22 +154,18 @@
     gap: 8px;
   }
   .water-btn {
-    padding: 9px 6px;
-    font-size: 0.76rem;
+    padding: 8px 6px;
+    font-size: 0.78rem;
   }
   .water-btn.btn-icon-only {
     grid-column: span 1;
   }
 
-  .dash-stats-row {
-    gap: 8px;
-    margin: 12px 0;
+  .dash-stat-cell {
+    padding: 4px 8px;
   }
-  .dash-stat-card {
-    padding: 12px 6px;
-  }
-  .dash-stat-card .stat-value {
-    font-size: 1.2rem;
+  .stat-value {
+    font-size: 1.35rem;
   }
 
   .modal {
@@ -225,18 +187,18 @@
   }
 
   .diary-header {
-    padding: 68px 0 12px;
+    margin-top: 60px;
+    padding: 12px 0 14px;
     gap: 8px;
   }
-  .diary-header h2 {
-    font-size: 0.96rem;
-    min-width: 150px;
+  .diary-date-heading {
+    font-size: 1.35rem;
   }
   .diary-totals {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 10px 6px;
-    padding: 12px 10px;
+    padding: 12px 0;
   }
   .diary-total-sep {
     display: none;
@@ -246,18 +208,28 @@
   }
 
   .analytics-header {
-    padding: 68px 0 6px;
+    margin-top: 60px;
+    padding: 12px 0 14px;
   }
-  .analytics-summary-row {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+  .analytics-summary-strip {
+    grid-template-columns: 1fr;
   }
-  .analytics-stat-card {
-    padding: 12px 6px;
+  .analytics-stat-cell {
+    padding: 12px 0;
   }
 
   .achievements-header {
-    padding: 68px 0 6px;
+    margin-top: 60px;
+    padding: 12px 0 14px;
+  }
+  .streak-7days-row {
+    width: 100%;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .streak-day-box {
+    width: 100%;
+    height: 36px;
   }
   .badges-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -265,18 +237,16 @@
   }
 
   .coach-header {
-    padding: 68px 0 8px;
+    padding: 12px 14px;
   }
   .coach-chat {
-    max-height: calc(100vh - 215px - env(safe-area-inset-bottom));
-    max-height: calc(100dvh - 215px - env(safe-area-inset-bottom));
+    padding: 16px 14px;
   }
   .coach-input-bar {
-    bottom: calc(56px + env(safe-area-inset-bottom));
-    padding: 8px 12px;
+    padding: 10px 14px;
   }
-  .chat-message {
-    max-width: 92%;
+  .chat-message.user {
+    max-width: 90%;
   }
 
   .goals-form-grid {
@@ -291,24 +261,10 @@
   .view-content {
     padding: 0 10px 18px;
   }
-  .calorie-ring-container {
-    width: 158px;
-    height: 158px;
+  .hero-kcal-value {
+    font-size: clamp(3.2rem, 15vw, 4.4rem);
   }
-  .ring-remaining {
-    font-size: 1.65rem;
-  }
-  .macro-ring-container {
-    width: 68px;
-    height: 68px;
-  }
-  .macro-rings-row {
-    gap: 8px;
-  }
-  .macro-ring-target {
-    display: none;
-  }
-  .analytics-summary-row,
+  .analytics-summary-strip,
   .ob-macro-cards {
     grid-template-columns: 1fr;
   }
