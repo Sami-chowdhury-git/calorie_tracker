@@ -271,28 +271,26 @@
 
 .phone-kcal-big {
   display: block;
-  font-size: 1.6rem;
+  font-size: 1.55rem;
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
-  color: var(--protein-ink);
-}
-
-.phone-kcal-badge {
-  display: inline-block;
-  margin-top: 4px;
-  padding: 2px 8px;
-  border-radius: var(--radius-xs);
-  background: var(--accent-soft);
-  color: var(--protein-ink);
-  font-size: 0.72rem;
-  font-weight: 700;
+  color: var(--ink);
 }
 
 .phone-kcal-sub {
   font-size: 0.76rem;
   color: var(--ink-muted);
+}
+
+.phone-kcal-eaten {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .phone-macros-stack {
