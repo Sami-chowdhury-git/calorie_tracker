@@ -316,7 +316,7 @@
 
       applyTheme(saved);
 
-      document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+      const handleToggle = () => {
         const current = document.documentElement.getAttribute('data-theme') || 'cream';
         const next = current === 'dark' ? 'cream' : 'dark';
         const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -325,43 +325,52 @@
         } else {
           applyTheme(next);
         }
-      });
+      };
+
+      document.getElementById('theme-toggle-btn')?.addEventListener('click', handleToggle);
+      document.getElementById('landing-theme-toggle-btn')?.addEventListener('click', handleToggle);
     },
 
     updateThemeIcon(theme) {
-      const btn = document.getElementById('theme-toggle-btn');
-      if (!btn) return;
-      btn.textContent = '';
+      const buttons = [
+        document.getElementById('theme-toggle-btn'),
+        document.getElementById('landing-theme-toggle-btn')
+      ].filter(Boolean);
+      if (buttons.length === 0) return;
 
       const ns = 'http://www.w3.org/2000/svg';
-      const svg = document.createElementNS(ns, 'svg');
-      svg.setAttribute('viewBox', '0 0 24 24');
-      svg.setAttribute('fill', 'none');
-      svg.setAttribute('stroke', 'currentColor');
-      svg.setAttribute('stroke-width', '1.5');
-      svg.setAttribute('stroke-linecap', 'round');
-      svg.setAttribute('stroke-linejoin', 'round');
-      svg.setAttribute('aria-hidden', 'true');
-      svg.classList.add('svg-icon');
+      buttons.forEach(btn => {
+        btn.textContent = '';
 
-      if (theme === 'dark') {
-        const circle = document.createElementNS(ns, 'circle');
-        circle.setAttribute('cx', '12');
-        circle.setAttribute('cy', '12');
-        circle.setAttribute('r', '4');
-        const rays = document.createElementNS(ns, 'path');
-        rays.setAttribute('d', 'M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1');
-        svg.appendChild(circle);
-        svg.appendChild(rays);
-        btn.setAttribute('title', 'Switch to Cream theme');
-      } else {
-        const moon = document.createElementNS(ns, 'path');
-        moon.setAttribute('d', 'M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z');
-        svg.appendChild(moon);
-        btn.setAttribute('title', 'Switch to Ink Black theme');
-      }
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.75');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.classList.add('svg-icon');
 
-      btn.appendChild(svg);
+        if (theme === 'dark') {
+          const circle = document.createElementNS(ns, 'circle');
+          circle.setAttribute('cx', '12');
+          circle.setAttribute('cy', '12');
+          circle.setAttribute('r', '4');
+          const rays = document.createElementNS(ns, 'path');
+          rays.setAttribute('d', 'M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1');
+          svg.appendChild(circle);
+          svg.appendChild(rays);
+          btn.setAttribute('title', 'Switch to light mode');
+        } else {
+          const moon = document.createElementNS(ns, 'path');
+          moon.setAttribute('d', 'M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z');
+          svg.appendChild(moon);
+          btn.setAttribute('title', 'Switch to dark mode');
+        }
+
+        btn.appendChild(svg);
+      });
     },
 
     _showConfirm(title, message, onConfirm, confirmText) {

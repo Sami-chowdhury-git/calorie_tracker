@@ -91,6 +91,12 @@
   }
 }
 
+@media (max-width: 460px) {
+  .landing-nav .landing-nav-link {
+    display: none;
+  }
+}
+
 .landing-main {
   width: 100%;
 }
