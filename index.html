@@ -1046,7 +1046,9 @@
                   <path d="M15 18l-6-6 6-6" />
                 </svg>
               </button>
-              <h2 id="diary-date" class="diary-date-heading">Today, May 22</h2>
+              <div class="diary-header-center">
+                <h2 id="diary-date" class="diary-date-heading">Today, May 22</h2>
+              </div>
               <button id="diary-next-btn" class="icon-btn" aria-label="Next day">
                 <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                   <path d="M9 18l6-6-6-6" />
@@ -1054,6 +1056,21 @@
               </button>
             </div>
             <div id="diary-week-strip" class="diary-week-strip" aria-label="Week calendar strip"></div>
+            <div class="diary-quick-bar">
+              <button type="button" id="diary-copy-yesterday-btn" class="btn btn-ghost btn-sm">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                Copy yesterday
+              </button>
+              <button type="button" id="diary-open-saved-meals-btn" class="btn btn-ghost btn-sm">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                </svg>
+                My Meals
+              </button>
+            </div>
           </div>
 
           <section class="surface-card diary-totals-card" aria-label="Daily nutrition totals">
@@ -1200,6 +1217,83 @@
               <div id="recent-detail-ingredients"></div>
             </div>
           </div>
+
+          <div id="edit-food-modal" class="modal-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="edit-food-title">
+            <div class="modal-dialog-card">
+              <div class="modal-header">
+                <h3 id="edit-food-title">Edit logged food</h3>
+                <button type="button" id="edit-food-close" class="modal-close-btn" aria-label="Close edit food dialog">
+                  <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                    <path d="M18 6L6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <div class="edit-food-body">
+                <div class="input-group">
+                  <label for="edit-food-name">Food name</label>
+                  <input type="text" id="edit-food-name" class="input-field" />
+                </div>
+                <div class="manual-macros-grid">
+                  <div class="input-group">
+                    <label for="edit-food-meal">Meal</label>
+                    <select id="edit-food-meal" class="input-field">
+                      <option value="breakfast">Breakfast</option>
+                      <option value="lunch">Lunch</option>
+                      <option value="dinner">Dinner</option>
+                      <option value="snacks">Snacks</option>
+                    </select>
+                  </div>
+                  <div class="input-group">
+                    <label for="edit-food-serving">Serving / grams</label>
+                    <input type="text" id="edit-food-serving" class="input-field" placeholder="e.g. 150g" />
+                  </div>
+                </div>
+                <div class="edit-scale-bar" aria-label="Quick portion multiplier">
+                  <span class="t-label">Scale portion:</span>
+                  <button type="button" class="edit-scale-btn" data-scale="0.5">0.5×</button>
+                  <button type="button" class="edit-scale-btn" data-scale="0.75">0.75×</button>
+                  <button type="button" class="edit-scale-btn" data-scale="1.5">1.5×</button>
+                  <button type="button" class="edit-scale-btn" data-scale="2">2×</button>
+                </div>
+                <div class="manual-macros-grid">
+                  <div class="input-group">
+                    <label for="edit-food-calories">Calories (kcal)</label>
+                    <input type="number" id="edit-food-calories" class="input-field" min="0" />
+                  </div>
+                  <div class="input-group">
+                    <label for="edit-food-protein">Protein (g)</label>
+                    <input type="number" id="edit-food-protein" class="input-field" min="0" step="0.1" />
+                  </div>
+                  <div class="input-group">
+                    <label for="edit-food-carbs">Carbs (g)</label>
+                    <input type="number" id="edit-food-carbs" class="input-field" min="0" step="0.1" />
+                  </div>
+                  <div class="input-group">
+                    <label for="edit-food-fat">Fat (g)</label>
+                    <input type="number" id="edit-food-fat" class="input-field" min="0" step="0.1" />
+                  </div>
+                </div>
+                <div class="manual-macros-grid manual-micros-grid">
+                  <div class="input-group">
+                    <label for="edit-food-fiber">Fiber (g)</label>
+                    <input type="number" id="edit-food-fiber" class="input-field" min="0" step="0.1" />
+                  </div>
+                  <div class="input-group">
+                    <label for="edit-food-sugar">Sugar (g)</label>
+                    <input type="number" id="edit-food-sugar" class="input-field" min="0" step="0.1" />
+                  </div>
+                  <div class="input-group">
+                    <label for="edit-food-sodium">Sodium (mg)</label>
+                    <input type="number" id="edit-food-sodium" class="input-field" min="0" />
+                  </div>
+                </div>
+                <div class="confirm-actions">
+                  <button type="button" id="edit-food-cancel" class="btn btn-ghost">Cancel</button>
+                  <button type="button" id="edit-food-save-btn" class="btn btn-primary">Save changes</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1274,6 +1368,17 @@
               <span class="astat-change" id="consistency-detail">No weigh-ins logged yet</span>
             </div>
           </div>
+
+          <section id="adaptive-target-card" class="surface-card adaptive-card" aria-label="Adaptive Calorie Target">
+            <div class="adaptive-card-head">
+              <div>
+                <h3>Adaptive calorie target</h3>
+                <p id="adaptive-subtitle" class="t-label">Estimates your real daily burn from logged intake and weight trend</p>
+              </div>
+              <span id="adaptive-status-pill" class="adaptive-pill">Learning</span>
+            </div>
+            <div id="adaptive-body" class="adaptive-body"></div>
+          </section>
 
           <div class="analytics-charts-grid">
             <section class="chart-section" aria-label="Daily Calories Chart">
@@ -1562,13 +1667,20 @@
           </button>
         </div>
 
-        <div id="meal-log-tabs" class="tab-bar">
+        <div id="meal-log-tabs" class="tab-bar tab-bar-5">
           <span class="tab-indicator" id="meal-tab-indicator" aria-hidden="true"></span>
           <button class="tab-btn active" data-tab="nlp">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
               <path d="M4 5h16v11H9l-5 4V5z" />
             </svg>
             Describe
+          </button>
+          <button class="tab-btn" data-tab="search">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            Search
           </button>
           <button class="tab-btn" data-tab="image">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
@@ -1589,6 +1701,23 @@
             </svg>
             Manual
           </button>
+        </div>
+
+        <div id="search-tab" class="tab-panel">
+          <div class="search-tab-top">
+            <div class="input-inline">
+              <input type="text" id="food-search-input" class="input-field" placeholder="Search rice, dal, biryani, banana, chanachur..." aria-label="Search food database" />
+              <button type="button" id="food-search-off-btn" class="btn btn-secondary btn-sm" title="Search Open Food Facts database">Web</button>
+            </div>
+            <div class="search-filter-chips" id="search-filter-chips" role="tablist" aria-label="Food category filter">
+              <button type="button" class="search-chip active" data-filter="all">All</button>
+              <button type="button" class="search-chip" data-filter="South Asian">South Asian</button>
+              <button type="button" class="search-chip" data-filter="Everyday">Everyday</button>
+              <button type="button" class="search-chip" data-filter="saved">My Meals</button>
+            </div>
+          </div>
+          <div id="food-search-status" class="t-label hidden" style="margin-bottom:8px;"></div>
+          <div id="food-search-results" class="food-search-results"></div>
         </div>
 
         <div id="nlp-tab" class="tab-panel active">
@@ -1616,13 +1745,17 @@
         </div>
 
         <div id="image-tab" class="tab-panel">
+          <div class="photo-mode-toggle" id="photo-mode-toggle" role="tablist" aria-label="Photo scan mode">
+            <button type="button" class="photo-mode-btn active" data-photo-mode="meal">Meal photo</button>
+            <button type="button" class="photo-mode-btn" data-photo-mode="label">Nutrition label</button>
+          </div>
           <div id="image-drop-zone" class="drop-zone">
             <svg class="drop-zone-icon svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
               <rect x="3" y="5" width="18" height="14" rx="2" />
               <circle cx="9" cy="10" r="1.5" />
               <path d="M21 16l-5-4-4 3-3-2-6 5" />
             </svg>
-            <p>Upload or capture a photo of your meal</p>
+            <p id="image-drop-zone-text">Upload or capture a photo of your meal</p>
             <div style="display: flex; gap: 10px; justify-content: center; margin-top: 12px; position: relative; z-index: 2;">
               <button type="button" id="camera-upload-btn" class="btn btn-ghost btn-sm">
                 <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
@@ -1963,6 +2096,7 @@
   <script src="js/storage.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/gemini.js"></script>
+  <script src="js/food-catalog.js"></script>
   <script src="js/onboarding.js"></script>
   <script src="js/dashboard.js"></script>
   <script src="js/meal-logger.js"></script>

@@ -8,6 +8,23 @@ window.Diary = {
     snacks: 'assets/photos/snack.webp'
   },
 
+  _createEditSvg() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.75');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('svg-icon');
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z');
+    svg.appendChild(p);
+    return svg;
+  },
+
   _createTrashSvg() {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
@@ -47,7 +64,136 @@ window.Diary = {
       });
     });
 
+    document.getElementById('diary-copy-yesterday-btn')?.addEventListener('click', () => {
+      const prevDate = Utils.addDays(this.currentDate, -1);
+      const count = Store.copyDayMeals(prevDate, this.currentDate);
+      if (count > 0) {
+        this.render();
+        if (this.currentDate === Utils.todayStr() && window.Dashboard) Dashboard.refresh();
+        document.dispatchEvent(new CustomEvent('check-achievements'));
+        Utils.showToast(`Copied ${count} item${count === 1 ? '' : 's'} from ${Utils.formatShortDate(prevDate)}`, 'success', 2500);
+      } else {
+        Utils.showToast(`No meals found on ${Utils.formatShortDate(prevDate)} to copy`, 'info', 2500);
+      }
+    });
+
+    document.getElementById('diary-open-saved-meals-btn')?.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('open-meal-log', {
+        detail: { date: this.currentDate, tab: 'search' }
+      }));
+      setTimeout(() => {
+        document.querySelector('#search-filter-chips .search-chip[data-filter="saved"]')?.click();
+      }, 40);
+    });
+
+    this.initEditModal();
+
     document.addEventListener('meal-logged', () => this.render());
+  },
+
+  initEditModal() {
+    const modal = document.getElementById('edit-food-modal');
+    if (!modal) return;
+    const close = () => modal.classList.add('hidden');
+    document.getElementById('edit-food-close')?.addEventListener('click', close);
+    document.getElementById('edit-food-cancel')?.addEventListener('click', close);
+    modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+
+    modal.querySelectorAll('.edit-scale-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const factor = parseFloat(btn.dataset.scale);
+        if (!factor || !this._editingBase) return;
+        const setNum = (id, val, dec = 0) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const scaled = (Number(val) || 0) * factor;
+          el.value = dec ? (Math.round(scaled * 10) / 10) : Math.round(scaled);
+        };
+        setNum('edit-food-calories', this._editingBase.calories, 0);
+        setNum('edit-food-protein', this._editingBase.protein, 1);
+        setNum('edit-food-carbs', this._editingBase.carbs, 1);
+        setNum('edit-food-fat', this._editingBase.fat, 1);
+        setNum('edit-food-fiber', this._editingBase.fiber, 1);
+        setNum('edit-food-sugar', this._editingBase.sugar, 1);
+        setNum('edit-food-sodium', this._editingBase.sodium, 0);
+        if (this._editingBase.weight_grams) {
+          document.getElementById('edit-food-serving').value = `${Math.round(this._editingBase.weight_grams * factor)}g`;
+        }
+      });
+    });
+
+    document.getElementById('edit-food-save-btn')?.addEventListener('click', () => {
+      if (!this._editingItemId) return;
+      const name = document.getElementById('edit-food-name').value.trim();
+      if (!name) {
+        Utils.showToast('Please enter a food name', 'warning');
+        return;
+      }
+      const updates = {
+        name,
+        mealType: document.getElementById('edit-food-meal').value,
+        serving: document.getElementById('edit-food-serving').value.trim() || '1 serving',
+        calories: parseFloat(document.getElementById('edit-food-calories').value) || 0,
+        protein: parseFloat(document.getElementById('edit-food-protein').value) || 0,
+        carbs: parseFloat(document.getElementById('edit-food-carbs').value) || 0,
+        fat: parseFloat(document.getElementById('edit-food-fat').value) || 0,
+        fiber: parseFloat(document.getElementById('edit-food-fiber').value) || 0,
+        sugar: parseFloat(document.getElementById('edit-food-sugar').value) || 0,
+        sodium: parseFloat(document.getElementById('edit-food-sodium').value) || 0
+      };
+      Store.updateDiaryItem(this._editingItemId, updates);
+      close();
+      this.render();
+      if (this.currentDate === Utils.todayStr() && window.Dashboard) Dashboard.refresh();
+      Utils.showToast(`Updated "${name}"`, 'success', 2000);
+    });
+  },
+
+  openEditModal(mealType, item) {
+    const modal = document.getElementById('edit-food-modal');
+    if (!modal || !item) return;
+    this._editingItemId = item.id;
+    this._editingBase = {
+      calories: Number(item.calories) || 0,
+      protein: Number(item.protein) || 0,
+      carbs: Number(item.carbs) || 0,
+      fat: Number(item.fat) || 0,
+      fiber: Number(item.fiber) || 0,
+      sugar: Number(item.sugar) || 0,
+      sodium: Number(item.sodium) || 0,
+      weight_grams: Number(item.weight_grams) || null
+    };
+    document.getElementById('edit-food-name').value = item.name || '';
+    document.getElementById('edit-food-meal').value = mealType || 'breakfast';
+    document.getElementById('edit-food-serving').value = item.serving || '1 serving';
+    document.getElementById('edit-food-calories').value = Math.round(item.calories || 0);
+    document.getElementById('edit-food-protein').value = parseFloat((Number(item.protein) || 0).toFixed(1));
+    document.getElementById('edit-food-carbs').value = parseFloat((Number(item.carbs) || 0).toFixed(1));
+    document.getElementById('edit-food-fat').value = parseFloat((Number(item.fat) || 0).toFixed(1));
+    document.getElementById('edit-food-fiber').value = parseFloat((Number(item.fiber) || 0).toFixed(1));
+    document.getElementById('edit-food-sugar').value = parseFloat((Number(item.sugar) || 0).toFixed(1));
+    document.getElementById('edit-food-sodium').value = Math.round(item.sodium || 0);
+    modal.classList.remove('hidden');
+  },
+
+  saveMealGroupAsPreset(mealType, items) {
+    if (!Array.isArray(items) || items.length === 0) return;
+    const defaultName = `My ${mealType.charAt(0).toUpperCase() + mealType.slice(1)}`;
+    const name = window.prompt('Save this meal for one-tap re-logging. Enter a name:', defaultName);
+    if (!name || !name.trim()) return;
+    const totals = items.reduce((acc, i) => ({
+      calories: acc.calories + (Number(i.calories) || 0),
+      protein: acc.protein + (Number(i.protein) || 0),
+      carbs: acc.carbs + (Number(i.carbs) || 0),
+      fat: acc.fat + (Number(i.fat) || 0)
+    }), { calories: 0, protein: 0, carbs: 0, fat: 0 });
+    Store.saveSavedMeal({
+      name: name.trim(),
+      mealType,
+      items: items.map(i => ({ ...i })),
+      ...totals
+    });
+    Utils.showToast(`Saved "${name.trim()}" to My Meals`, 'success', 2500);
   },
 
   renderWeekStrip() {
@@ -155,6 +301,18 @@ window.Diary = {
       const mealKcalEl = document.getElementById(`diary-kcal-${meal}`);
       if (mealKcalEl) mealKcalEl.textContent = `${Utils.formatNum(mealKcal)} kcal`;
 
+      const headerEl = document.querySelector(`#diary-${meal} .meal-group-header`);
+      headerEl?.querySelector('.meal-save-preset-btn')?.remove();
+      if (items.length > 0 && headerEl) {
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn btn-tertiary meal-save-preset-btn';
+        saveBtn.textContent = 'Save meal';
+        saveBtn.addEventListener('click', () => this.saveMealGroupAsPreset(meal, items));
+        const addBtn = headerEl.querySelector('.meal-add-btn');
+        if (addBtn) headerEl.insertBefore(saveBtn, addBtn);
+      }
+
       if (items.length === 0) {
         const emptyWrap = document.createElement('div');
         emptyWrap.className = 'meal-empty-card';
@@ -256,6 +414,14 @@ window.Diary = {
         calsEl.className = 'meal-item-cals';
         calsEl.textContent = `${Math.round(item.calories || 0)} kcal`;
 
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'meal-item-edit icon-btn';
+        editBtn.title = 'Edit item';
+        editBtn.setAttribute('aria-label', `Edit ${item.name || 'item'}`);
+        editBtn.addEventListener('click', () => this.openEditModal(meal, item));
+        editBtn.appendChild(this._createEditSvg());
+
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'meal-item-delete icon-btn';
@@ -265,6 +431,7 @@ window.Diary = {
         delBtn.appendChild(this._createTrashSvg());
 
         right.appendChild(calsEl);
+        right.appendChild(editBtn);
         right.appendChild(delBtn);
 
         row.appendChild(thumb);

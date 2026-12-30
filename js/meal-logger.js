@@ -5,6 +5,8 @@ window.MealLogger = {
   _selectedImageFile: null,
   _selectedImageDataUrl: null,
   _compressedImage: null,
+  _photoMode: 'meal',
+  _searchFilter: 'all',
   _videoStream: null,
   _barcodeInterval: null,
 
@@ -104,6 +106,9 @@ window.MealLogger = {
         } else {
           this.stopBarcodeCamera();
         }
+        if (btn.dataset.tab === 'search') {
+          this.renderFoodSearchResults();
+        }
       });
     });
 
@@ -115,6 +120,7 @@ window.MealLogger = {
 
     this.initImageUpload();
     this.initImageLightbox();
+    this.initFoodSearch();
     document.getElementById('image-confirm-btn').addEventListener('click', () => this.confirmParsed('image'));
 
     this.initBarcodeScanner();
@@ -649,7 +655,265 @@ window.MealLogger = {
     if (fi) fi.addEventListener('change', fileChangeHandler);
     if (ci) ci.addEventListener('change', fileChangeHandler);
 
+    document.querySelectorAll('.photo-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.photo-mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this._photoMode = btn.dataset.photoMode === 'label' ? 'label' : 'meal';
+        const dzText = document.getElementById('image-drop-zone-text');
+        const analyzeBtn = document.getElementById('image-analyze-btn');
+        const descLabel = document.querySelector('label[for="image-description"]');
+        if (dzText) {
+          dzText.textContent = this._photoMode === 'label'
+            ? 'Capture the printed Nutrition Facts table (English or Bengali)'
+            : 'Upload or capture a photo of your meal';
+        }
+        if (analyzeBtn) {
+          analyzeBtn.textContent = this._photoMode === 'label' ? 'Read Nutrition Label' : 'Analyze Photo';
+        }
+        if (descLabel) {
+          descLabel.textContent = this._photoMode === 'label'
+            ? 'Optional: amount eaten (e.g. "ate 50g") or product name'
+            : 'Describe hidden ingredients or oils (optional)';
+        }
+      });
+    });
+
     document.getElementById('image-analyze-btn')?.addEventListener('click', () => this.processImage());
+  },
+
+  initFoodSearch() {
+    const input = document.getElementById('food-search-input');
+    const offBtn = document.getElementById('food-search-off-btn');
+    const chips = document.querySelectorAll('#search-filter-chips .search-chip');
+
+    input?.addEventListener('input', () => {
+      this.renderFoodSearchResults();
+    });
+
+    input?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        this.searchOpenFoodFactsLive();
+      }
+    });
+
+    offBtn?.addEventListener('click', () => this.searchOpenFoodFactsLive());
+
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        this._searchFilter = chip.dataset.filter || 'all';
+        this.renderFoodSearchResults();
+      });
+    });
+  },
+
+  renderFoodSearchResults(extraRemoteItems = null) {
+    const container = document.getElementById('food-search-results');
+    const statusEl = document.getElementById('food-search-status');
+    const input = document.getElementById('food-search-input');
+    if (!container) return;
+    container.textContent = '';
+
+    const query = (input?.value || '').trim();
+
+    if (this._searchFilter === 'saved') {
+      if (statusEl) statusEl.classList.add('hidden');
+      const saved = Store.getSavedMeals().filter(m => !query || m.name.toLowerCase().includes(query.toLowerCase()));
+      if (saved.length === 0) {
+        const p = document.createElement('p');
+        p.className = 'empty-hint';
+        p.textContent = 'No saved meals yet. Save any meal group from your Food Diary to re-log it in one tap.';
+        container.appendChild(p);
+        return;
+      }
+      saved.forEach(meal => {
+        const row = document.createElement('div');
+        row.className = 'search-result-row';
+
+        const info = document.createElement('div');
+        info.className = 'search-result-info';
+        const nameEl = document.createElement('span');
+        nameEl.className = 'search-result-name';
+        nameEl.textContent = meal.name;
+        const metaEl = document.createElement('div');
+        metaEl.className = 'search-result-meta';
+        metaEl.textContent = `${meal.calories} kcal · P ${meal.protein}g · C ${meal.carbs}g · F ${meal.fat}g · ${(meal.items || []).length} item(s)`;
+        info.appendChild(nameEl);
+        info.appendChild(metaEl);
+
+        const actions = document.createElement('div');
+        actions.className = 'search-result-actions';
+        const logBtn = document.createElement('button');
+        logBtn.type = 'button';
+        logBtn.className = 'btn btn-primary btn-sm';
+        logBtn.textContent = '+ Log';
+        logBtn.addEventListener('click', () => this.logSavedMeal(meal));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-ghost btn-sm';
+        delBtn.setAttribute('aria-label', `Delete saved meal ${meal.name}`);
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', () => {
+          Store.deleteSavedMeal(meal.id);
+          this.renderFoodSearchResults();
+          Utils.showToast('Saved meal removed', 'info', 2000);
+        });
+
+        actions.appendChild(logBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(info);
+        row.appendChild(actions);
+        container.appendChild(row);
+      });
+      return;
+    }
+
+    let items = window.FoodCatalog ? window.FoodCatalog.searchLocal(query, 24) : [];
+    if (this._searchFilter !== 'all') {
+      items = items.filter(i => i.tag === this._searchFilter);
+    }
+    if (Array.isArray(extraRemoteItems) && extraRemoteItems.length > 0) {
+      items = [...items, ...extraRemoteItems];
+    }
+
+    if (items.length === 0) {
+      const p = document.createElement('p');
+      p.className = 'empty-hint';
+      p.textContent = query
+        ? `No local matches for "${query}". Tap Web to search Open Food Facts.`
+        : 'Type a food name above to search.';
+      container.appendChild(p);
+      return;
+    }
+
+    items.forEach(entry => {
+      const row = document.createElement('div');
+      row.className = 'search-result-row';
+
+      const info = document.createElement('div');
+      info.className = 'search-result-info';
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'search-result-name';
+      nameEl.textContent = entry.name;
+
+      const metaEl = document.createElement('div');
+      metaEl.className = 'search-result-meta';
+
+      const tagEl = document.createElement('span');
+      tagEl.className = 'search-result-tag';
+      tagEl.textContent = entry.tag || 'Food';
+
+      const statsText = document.createElement('span');
+      statsText.textContent = `${entry.serving} · ${Math.round(entry.calories)} kcal`;
+
+      const pTag = document.createElement('span');
+      pTag.className = 'macro-tag-p';
+      pTag.textContent = `P ${Math.round(entry.protein)}g`;
+
+      const cTag = document.createElement('span');
+      cTag.className = 'macro-tag-c';
+      cTag.textContent = `C ${Math.round(entry.carbs)}g`;
+
+      const fTag = document.createElement('span');
+      fTag.className = 'macro-tag-f';
+      fTag.textContent = `F ${Math.round(entry.fat)}g`;
+
+      metaEl.appendChild(tagEl);
+      metaEl.appendChild(statsText);
+      metaEl.appendChild(pTag);
+      metaEl.appendChild(cTag);
+      metaEl.appendChild(fTag);
+
+      info.appendChild(nameEl);
+      info.appendChild(metaEl);
+
+      const actions = document.createElement('div');
+      actions.className = 'search-result-actions';
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'btn btn-primary btn-sm';
+      addBtn.textContent = '+ Log';
+      addBtn.addEventListener('click', () => this.logCatalogItem(entry));
+      actions.appendChild(addBtn);
+
+      row.appendChild(info);
+      row.appendChild(actions);
+      container.appendChild(row);
+    });
+  },
+
+  async searchOpenFoodFactsLive() {
+    const input = document.getElementById('food-search-input');
+    const statusEl = document.getElementById('food-search-status');
+    const q = (input?.value || '').trim();
+    if (q.length < 2) {
+      Utils.showToast('Enter at least 2 characters to search Open Food Facts', 'warning', 2000);
+      return;
+    }
+    if (statusEl) {
+      statusEl.textContent = `Searching Open Food Facts for "${q}"...`;
+      statusEl.classList.remove('hidden');
+    }
+    const remote = window.FoodCatalog ? await window.FoodCatalog.searchOpenFoodFacts(q, 8) : [];
+    if (statusEl) {
+      statusEl.textContent = remote.length > 0
+        ? `Found ${remote.length} Open Food Facts product(s) for "${q}"`
+        : `No Open Food Facts matches for "${q}". Showing local foods.`;
+    }
+    this.renderFoodSearchResults(remote);
+  },
+
+  logCatalogItem(entry) {
+    const targetDate = this.targetDate || Utils.todayStr();
+    Store.addDiaryItem(targetDate, this.selectedMealType, {
+      name: entry.name,
+      calories: Math.round(entry.calories || 0),
+      protein: Number(entry.protein || 0),
+      carbs: Number(entry.carbs || 0),
+      fat: Number(entry.fat || 0),
+      fiber: Number(entry.fiber || 0),
+      sugar: Number(entry.sugar || 0),
+      sodium: Math.round(entry.sodium || 0),
+      serving: entry.serving || `${entry.weight_grams || 100}g`,
+      weight_grams: entry.weight_grams || 100,
+      ingredients: []
+    });
+    Store.recordFoodUsage(entry.name);
+    Store.incrementTotalMeals();
+    document.dispatchEvent(new CustomEvent('meal-logged', { detail: { date: targetDate } }));
+    if (targetDate === Utils.todayStr() && window.Dashboard) Dashboard.refresh();
+    Utils.showToast(`Logged ${entry.name} (${Math.round(entry.calories)} kcal)`, 'success', 2200);
+    this.close();
+  },
+
+  logSavedMeal(meal) {
+    const targetDate = this.targetDate || Utils.todayStr();
+    const items = Array.isArray(meal.items) && meal.items.length > 0
+      ? meal.items
+      : [{
+          name: meal.name,
+          calories: meal.calories,
+          protein: meal.protein,
+          carbs: meal.carbs,
+          fat: meal.fat,
+          serving: '1 saved meal'
+        }];
+    items.forEach(item => {
+      const copy = { ...item };
+      delete copy.id;
+      delete copy.updated_at;
+      Store.addDiaryItem(targetDate, this.selectedMealType, copy);
+    });
+    Store.incrementTotalMeals();
+    document.dispatchEvent(new CustomEvent('meal-logged', { detail: { date: targetDate } }));
+    if (targetDate === Utils.todayStr() && window.Dashboard) Dashboard.refresh();
+    Utils.showToast(`Logged "${meal.name}" (${meal.calories} kcal)`, 'success', 2200);
+    this.close();
   },
 
   initImageLightbox() {
@@ -713,7 +977,9 @@ window.MealLogger = {
 
     try {
       const input = this._compressedImage || file;
-      const geminiResult = await Gemini.analyzeImage(input, description);
+      const geminiResult = this._photoMode === 'label'
+        ? await Gemini.analyzeNutritionLabel(input, description)
+        : await Gemini.analyzeImage(input, description);
       proc.classList.add('hidden');
 
       if (geminiResult && geminiResult.length > 0 && !geminiResult[0].error) {

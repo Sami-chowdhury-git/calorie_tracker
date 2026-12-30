@@ -489,6 +489,92 @@
     };
   }
 
+  function computeAdaptiveTarget({ profile, dailyTotalsByDate, weightLogs, todayStr }) {
+    const baseTdee = Math.max(1200, Math.round(Number(profile?.tdee) || 2000));
+    const goal = profile?.goal || 'maintain';
+    const windowDays = 21;
+    const cutoff = addDaysStr(todayStr, -(windowDays - 1));
+
+    const loggedIntakeDays = [];
+    for (let i = 0; i < windowDays; i++) {
+      const d = addDaysStr(todayStr, -i);
+      const t = dailyTotalsByDate?.[d];
+      if (t && t.meals > 0 && Number(t.calories) >= 600) {
+        loggedIntakeDays.push({ date: d, calories: Number(t.calories) });
+      }
+    }
+
+    const validWeights = (Array.isArray(weightLogs) ? weightLogs : [])
+      .filter(w => w && w.date >= cutoff && w.date <= todayStr && Number.isFinite(Number(w.weight)) && Number(w.weight) >= 20)
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    const spanDays = validWeights.length >= 2
+      ? Math.round((new Date(validWeights[validWeights.length - 1].date + 'T12:00:00') - new Date(validWeights[0].date + 'T12:00:00')) / 86400000)
+      : 0;
+
+    if (loggedIntakeDays.length < 7 || validWeights.length < 2 || spanDays < 7) {
+      return {
+        ready: false,
+        loggedDays: loggedIntakeDays.length,
+        minLoggedDays: 7,
+        weighIns: validWeights.length,
+        minWeighIns: 2,
+        spanDays,
+        minSpanDays: 7,
+        currentTarget: baseTdee
+      };
+    }
+
+    const avgIntake = Math.round(
+      loggedIntakeDays.reduce((s, d) => s + d.calories, 0) / loggedIntakeDays.length
+    );
+
+    const mid = Math.max(1, Math.floor(validWeights.length / 2));
+    const firstSlice = validWeights.slice(0, mid);
+    const secondSlice = validWeights.slice(validWeights.length - mid);
+    const startW = firstSlice.reduce((s, w) => s + Number(w.weight), 0) / firstSlice.length;
+    const endW = secondSlice.reduce((s, w) => s + Number(w.weight), 0) / secondSlice.length;
+    const weightChangeKg = round1(endW - startW);
+
+    // 7,700 kcal per kg of body tissue change
+    const dailyDeltaKcal = ((endW - startW) * 7700) / Math.max(spanDays, 7);
+    const rawExpenditure = avgIntake - dailyDeltaKcal;
+    const clampedExpenditure = Math.max(1200, Math.min(4800, rawExpenditure));
+
+    // Confidence-weighted blend toward observed expenditure as logged days approach 14+
+    const confidence = Math.min(1, loggedIntakeDays.length / 14);
+    const estimatedTdee = Math.round(baseTdee * (1 - confidence * 0.75) + clampedExpenditure * (confidence * 0.75));
+
+    let goalOffset = 0;
+    if (goal === 'cut') goalOffset = -400;
+    else if (goal === 'bulk') goalOffset = 250;
+
+    const recommendedCalories = Math.max(1200, Math.round((estimatedTdee + goalOffset) / 10) * 10);
+    const delta = recommendedCalories - baseTdee;
+
+    // Recompute macros proportionally around recommendedCalories
+    const weightKg = resolveWeightKg(profile) || 70;
+    const proteinPerKg = goal === 'cut' ? 2.1 : (goal === 'bulk' ? 1.9 : 1.8);
+    const protein = Math.max(60, Math.round(weightKg * proteinPerKg));
+    const fat = Math.max(35, Math.round((recommendedCalories * 0.27) / 9));
+    const carbs = Math.max(50, Math.round((recommendedCalories - protein * 4 - fat * 9) / 4));
+
+    return {
+      ready: true,
+      estimatedTdee,
+      recommendedCalories,
+      currentTarget: baseTdee,
+      delta,
+      avgIntake,
+      weightChangeKg,
+      spanDays,
+      loggedDays: loggedIntakeDays.length,
+      weighIns: validWeights.length,
+      confidence: Math.round(confidence * 100),
+      macros: { protein, carbs, fat }
+    };
+  }
+
   return {
     LBS_TO_KG,
     KG_TO_LBS,
@@ -508,6 +594,7 @@
     scaleFoodServings,
     syncItemFromIngredients,
     scaleIngredientWeight,
-    computeStreaks
+    computeStreaks,
+    computeAdaptiveTarget
   };
 }));

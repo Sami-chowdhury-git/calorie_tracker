@@ -325,3 +325,72 @@
   color: var(--ink-muted);
   margin-top: 2px;
 }
+
+/* ---------- Adaptive Calorie Target Card ---------- */
+
+.adaptive-card {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.adaptive-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.adaptive-pill {
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.adaptive-pill.ready {
+  background: var(--carbs-soft);
+  color: var(--carbs-ink);
+}
+
+.adaptive-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.adaptive-progress-row,
+.adaptive-metrics-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 680px) {
+  .adaptive-progress-row,
+  .adaptive-metrics-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.adaptive-metric-box {
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-btn);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.adaptive-metric-val {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--ink);
+}

@@ -107,7 +107,7 @@ Rules:
 - Parse quantity from the text (e.g. "3 eggs" -> quantity: 3).
 - ALWAYS include "weight_grams": the total weight in grams for the item.
 - "serving" should be the weight (e.g. "200g", "150g"), NOT "1 serving".
-- Use USDA-based nutritional values.
+- Use USDA-based nutritional values and accurate Bangladeshi / South Asian culinary portions (e.g. 1 cup cooked white rice/bhat = 150g ~195 kcal, 1 medium atta roti = 40g ~118 kcal, 1 paratha = 80g ~258 kcal, 1 bowl masoor dal = 150g ~135 kcal, 1 plate kacchi/chicken biryani = 350g ~565-640 kcal, 100g aloo bhorta ~138 kcal, 1 piece rui/ilish fish curry ~150-160g, 6 pcs fuchka ~285 kcal, 50g chanachur ~263 kcal; account for typical mustard/soybean oil or ghee used in bhuna and curries).
 - Calories/sodium must be whole numbers. Macros/fiber/sugar can have 1 decimal place.`;
 
     try {
@@ -176,6 +176,7 @@ IMPORTANT RULES:
    - Cheese: 300-400 kcal per 100g
    - Nuts: 550-650 kcal per 100g
    - Oils, butter, ghee: 800-900 kcal per 100g
+   - Bangladeshi / South Asian dishes: cooked bhat/rice 130 kcal/100g, masoor dal 90 kcal/100g, atta roti ~118 kcal/piece (40g), paratha ~258 kcal/piece (80g), bhuna/curry gravies include cooking oil (~150-240 kcal/100g), kacchi/biryani/tehari ~165-185 kcal/100g, chanachur/fried snacks ~500-540 kcal/100g
    If your calculated calories are drastically outside these ranges, RECHECK your estimate.
 
 If there is absolutely NO food and NO description, return:
@@ -256,6 +257,88 @@ Rules:
       return items.map(i => this._normalize(i));
     } catch (err) {
       console.error('Gemini image analysis failed:', err);
+      return null;
+    }
+  },
+
+  async analyzeNutritionLabel(fileOrCompressed, description) {
+    try {
+      let base64, mimeType;
+      if (fileOrCompressed && fileOrCompressed.base64) {
+        base64 = fileOrCompressed.base64;
+        mimeType = fileOrCompressed.mimeType || 'image/jpeg';
+      } else {
+        const compressed = await Utils.compressImage(fileOrCompressed, 1440, 0.88);
+        base64 = compressed.base64;
+        mimeType = compressed.mimeType;
+      }
+
+      const descPart = description && description.trim()
+        ? `\nUser note (e.g. product name or amount eaten): "${description.trim()}"`
+        : '';
+
+      const prompt = `You are a precision OCR nutrition label reader. Read the printed Nutrition Facts / Nutrition Information table in this image verbatim (supports English and Bengali/South Asian packaging).${descPart}
+
+STRICT RULES:
+1. Transcribe the EXACT printed numbers from the label. Do NOT invent or guess values if they are printed on the table.
+2. Identify the product/brand name if visible on the package (or use the user note; otherwise "Packaged Food").
+3. Check the reference column on the label ("Per 100g", "Per 100ml", or "Per Serving (Xg)").
+   - If the user note specifies an amount eaten (e.g. "ate 50g"), scale the printed values to that exact amount.
+   - Otherwise, return the values for 1 printed serving if a serving size is clearly printed, OR per 100g if the table only lists per 100g.
+4. If Energy is listed only in kJ, convert to kcal using kJ / 4.184.
+5. If Salt (g) is listed instead of Sodium (mg), convert using sodium_mg = salt_g * 400.
+6. If there is genuinely NO nutrition label or packaged food table visible, return:
+   [{"error": "No nutrition label detected. Try taking a clearer close-up of the Nutrition Facts table."}]
+
+Return ONLY a valid JSON array with 1 item (no markdown, no code fences):
+[
+  {
+    "name": "Product Name (Brand if visible)",
+    "quantity": 1,
+    "calories": 526,
+    "protein": 8.0,
+    "carbs": 42.0,
+    "fat": 38.0,
+    "fiber": 4.0,
+    "sugar": 3.0,
+    "sodium": 720,
+    "weight_grams": 100,
+    "serving": "100g (from label)",
+    "ingredients": []
+  }
+]`;
+
+      const res = await this._fetch({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType, data: base64 } }
+          ]
+        }],
+        generationConfig: { temperature: 0.05, maxOutputTokens: 2048, responseMimeType: 'application/json' }
+      });
+
+      if (!res.ok) {
+        console.error('Gemini label OCR error:', res.status, await res.text());
+        this._handleHttpError(res.status);
+        return null;
+      }
+
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) return null;
+
+      let items = this._parseJSON(text);
+      if (items && !Array.isArray(items)) {
+        if (Array.isArray(items.items)) items = items.items;
+        else if (items.name || items.error) items = [items];
+      }
+      if (!Array.isArray(items) || items.length === 0) return null;
+      if (items[0]?.error) return items;
+
+      return items.map(i => this._normalize(i));
+    } catch (err) {
+      console.error('Nutrition label OCR failed:', err);
       return null;
     }
   },

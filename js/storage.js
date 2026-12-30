@@ -405,6 +405,9 @@ window.Store = {
           this._set('water_goal_' + userId, mergedStats.counters.waterGoal, true);
           this._set('water_goal_ts_' + userId, mergedStats.counters.waterGoalUpdatedAt || 0, true);
         }
+        if (Array.isArray(mergedStats.counters.savedMeals)) {
+          this._set('saved_meals_' + userId, mergedStats.counters.savedMeals, true);
+        }
       }
       if (mergedStats.streaks) {
         this._set('streak_' + userId, mergedStats.streaks, true);
@@ -439,7 +442,8 @@ window.Store = {
         nlp: this._get('nlpc_' + userId) || 0,
         meals: this._get('tm_' + userId) || 0,
         waterGoal: this._get('water_goal_' + userId) || 2500,
-        waterGoalUpdatedAt: Number(this._get('water_goal_ts_' + userId)) || 0
+        waterGoalUpdatedAt: Number(this._get('water_goal_ts_' + userId)) || 0,
+        savedMeals: this._get('saved_meals_' + userId) || []
       },
       food_freq: this._get('freq_' + userId) || {},
       updated_at: Number(this._get('stats_ts_' + userId)) || 0
@@ -525,6 +529,111 @@ window.Store = {
     this._markDirty(s.id, 'diaryItems', id);
     this.triggerSync();
     return cleanData;
+  },
+
+  updateDiaryItem(itemId, updates) {
+    const s = this.getSession();
+    if (!s || !itemId || !updates) return null;
+    this._ensureLegacyMigrated(s.id);
+    const map = this._get('diary_items_' + s.id) || {};
+    const existing = map[itemId];
+    if (!existing || existing.deleted) return null;
+
+    const ts = this._nextTs();
+    const nextMealType = ['breakfast', 'lunch', 'dinner', 'snacks'].includes(updates.mealType)
+      ? updates.mealType
+      : existing.meal_type;
+    const nextDate = updates.dateStr || existing.date_str;
+
+    const nextData = {
+      ...existing.data,
+      name: updates.name !== undefined ? String(updates.name).trim() || existing.data.name : existing.data.name,
+      calories: updates.calories !== undefined ? Math.max(0, Math.round(Number(updates.calories) || 0)) : existing.data.calories,
+      protein: updates.protein !== undefined ? Math.max(0, Math.round((Number(updates.protein) || 0) * 10) / 10) : existing.data.protein,
+      carbs: updates.carbs !== undefined ? Math.max(0, Math.round((Number(updates.carbs) || 0) * 10) / 10) : existing.data.carbs,
+      fat: updates.fat !== undefined ? Math.max(0, Math.round((Number(updates.fat) || 0) * 10) / 10) : existing.data.fat,
+      fiber: updates.fiber !== undefined ? Math.max(0, Math.round((Number(updates.fiber) || 0) * 10) / 10) : (existing.data.fiber || 0),
+      sugar: updates.sugar !== undefined ? Math.max(0, Math.round((Number(updates.sugar) || 0) * 10) / 10) : (existing.data.sugar || 0),
+      sodium: updates.sodium !== undefined ? Math.max(0, Math.round(Number(updates.sodium) || 0)) : (existing.data.sodium || 0),
+      serving: updates.serving !== undefined ? (String(updates.serving).trim() || existing.data.serving || '1 serving') : existing.data.serving,
+      weight_grams: updates.weight_grams !== undefined ? updates.weight_grams : existing.data.weight_grams,
+      id: itemId,
+      updated_at: ts
+    };
+
+    map[itemId] = {
+      ...existing,
+      date_str: nextDate,
+      meal_type: nextMealType,
+      data: nextData,
+      updated_at: ts,
+      deleted: false
+    };
+    this._set('diary_items_' + s.id, map, true);
+    this._markDirty(s.id, 'diaryItems', itemId);
+    this.triggerSync();
+    return nextData;
+  },
+
+  copyDayMeals(fromDateStr, toDateStr, mealTypeFilter = null) {
+    const s = this.getSession();
+    if (!s || !fromDateStr || !toDateStr || fromDateStr === toDateStr) return 0;
+    const sourceDiary = this.getDiary(fromDateStr);
+    const meals = mealTypeFilter ? [mealTypeFilter] : ['breakfast', 'lunch', 'dinner', 'snacks'];
+    let count = 0;
+    meals.forEach(meal => {
+      (sourceDiary[meal] || []).forEach(item => {
+        if (!item) return;
+        const copy = { ...item };
+        delete copy.id;
+        delete copy.updated_at;
+        this.addDiaryItem(toDateStr, meal, copy);
+        count++;
+      });
+    });
+    return count;
+  },
+
+  getSavedMeals() {
+    const s = this.getSession();
+    if (!s) return [];
+    const list = this._get('saved_meals_' + s.id);
+    return Array.isArray(list) ? list : [];
+  },
+
+  saveSavedMeal(meal) {
+    const s = this.getSession();
+    if (!s || !meal || !meal.name) return null;
+    const list = this.getSavedMeals();
+    const ts = this._nextTs();
+    const entry = {
+      id: meal.id || 'sm_' + Utils.uuid().slice(0, 10),
+      name: String(meal.name).trim().slice(0, 80),
+      mealType: meal.mealType || 'breakfast',
+      items: Array.isArray(meal.items) ? meal.items : [],
+      calories: Math.round(Number(meal.calories) || 0),
+      protein: Math.round((Number(meal.protein) || 0) * 10) / 10,
+      carbs: Math.round((Number(meal.carbs) || 0) * 10) / 10,
+      fat: Math.round((Number(meal.fat) || 0) * 10) / 10,
+      updated_at: ts
+    };
+    const next = [entry, ...list.filter(m => m.id !== entry.id)].slice(0, 30);
+    this._set('saved_meals_' + s.id, next, true);
+    this._set('stats_ts_' + s.id, ts, true);
+    this._markDirty(s.id, 'stats');
+    this.triggerSync();
+    return entry;
+  },
+
+  deleteSavedMeal(mealId) {
+    const s = this.getSession();
+    if (!s || !mealId) return;
+    const list = this.getSavedMeals().filter(m => m.id !== mealId);
+    const ts = this._nextTs();
+    this._set('saved_meals_' + s.id, list, true);
+    this._set('stats_ts_' + s.id, ts, true);
+    this._markDirty(s.id, 'stats');
+    this.triggerSync();
   },
 
   deleteDiaryItem(dateStr, mealType, itemId) {

@@ -166,4 +166,35 @@ describe('Nutrition & TDEE Shared Module', () => {
     expect(resBroken.currentStreak).toBe(0);
     expect(resBroken.longestStreak).toBe(3);
   });
+
+  it('computes adaptive calorie target once 7+ food days and 7+ day weight span exist', () => {
+    const profile = { tdee: 2200, goal: 'cut', weightKg: 75 };
+    const learning = Nutrition.computeAdaptiveTarget({
+      profile,
+      dailyTotalsByDate: { '2026-12-30': { meals: 2, calories: 2000 } },
+      weightLogs: [{ date: '2026-12-30', weight: 75 }],
+      todayStr: '2026-12-30'
+    });
+    expect(learning.ready).toBe(false);
+    expect(learning.loggedDays).toBe(1);
+
+    const dailyTotalsByDate = {};
+    for (let i = 0; i < 14; i++) {
+      const day = String(17 + i).padStart(2, '0');
+      dailyTotalsByDate[`2026-12-${day}`] = { meals: 3, calories: 2000 };
+    }
+    const ready = Nutrition.computeAdaptiveTarget({
+      profile,
+      dailyTotalsByDate,
+      weightLogs: [
+        { date: '2026-12-17', weight: 76.0 },
+        { date: '2026-12-30', weight: 75.0 }
+      ],
+      todayStr: '2026-12-30'
+    });
+    expect(ready.ready).toBe(true);
+    expect(ready.estimatedTdee).toBeGreaterThan(2300);
+    expect(ready.recommendedCalories).toBeGreaterThan(1900);
+    expect(ready.macros.protein).toBeGreaterThan(120);
+  });
 });

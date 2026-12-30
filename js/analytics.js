@@ -119,6 +119,126 @@ window.Analytics = {
     this.renderCalorieChart();
     this.renderWeightChart();
     this.renderSummaryStats();
+    this.renderAdaptiveTarget();
+  },
+
+  renderAdaptiveTarget() {
+    const body = document.getElementById('adaptive-body');
+    const pill = document.getElementById('adaptive-status-pill');
+    const sub = document.getElementById('adaptive-subtitle');
+    if (!body || !window.Nutrition?.computeAdaptiveTarget) return;
+
+    const profile = Store.getProfile();
+    if (!profile) return;
+
+    const todayStr = Utils.todayStr();
+    const dailyTotalsByDate = {};
+    for (let i = 0; i < 21; i++) {
+      const d = Utils.addDays(todayStr, -i);
+      dailyTotalsByDate[d] = Store.getDayTotals(d);
+    }
+    const weightLogs = Store.getWeightLog();
+    const res = window.Nutrition.computeAdaptiveTarget({ profile, dailyTotalsByDate, weightLogs, todayStr });
+
+    body.textContent = '';
+
+    if (!res.ready) {
+      if (pill) {
+        pill.textContent = 'Learning';
+        pill.classList.remove('ready');
+      }
+      if (sub) {
+        sub.textContent = 'Log food for at least 7 days and weigh in twice across 7+ days to calculate your true daily burn.';
+      }
+      const progRow = document.createElement('div');
+      progRow.className = 'adaptive-progress-row';
+
+      const makeChip = (label, val) => {
+        const box = document.createElement('div');
+        box.className = 'adaptive-metric-box';
+        const v = document.createElement('strong');
+        v.className = 't-num';
+        v.textContent = val;
+        const l = document.createElement('span');
+        l.className = 't-label';
+        l.textContent = label;
+        box.appendChild(v);
+        box.appendChild(l);
+        return box;
+      };
+
+      progRow.appendChild(makeChip('Food days logged (21d)', `${Math.min(res.loggedDays, res.minLoggedDays)} / ${res.minLoggedDays}`));
+      progRow.appendChild(makeChip('Weigh-ins logged', `${Math.min(res.weighIns, res.minWeighIns)} / ${res.minWeighIns}`));
+      progRow.appendChild(makeChip('Weight span', `${Math.min(res.spanDays, res.minSpanDays)} / ${res.minSpanDays} days`));
+      body.appendChild(progRow);
+      return;
+    }
+
+    if (pill) {
+      pill.textContent = `${res.confidence}% confidence`;
+      pill.classList.add('ready');
+    }
+    const unit = profile.weightUnit === 'lbs' ? 'lbs' : 'kg';
+    const wDelta = unit === 'lbs' ? window.Nutrition.kgToLbs(res.weightChangeKg) : res.weightChangeKg;
+    if (sub) {
+      sub.textContent = `Based on ${res.loggedDays} logged days (avg ${Utils.formatNum(res.avgIntake)} kcal) and ${wDelta > 0 ? '+' : ''}${wDelta} ${unit} over ${res.spanDays} days.`;
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'adaptive-metrics-grid';
+
+    const makeMetric = (label, value, note) => {
+      const box = document.createElement('div');
+      box.className = 'adaptive-metric-box';
+      const l = document.createElement('span');
+      l.className = 't-label';
+      l.textContent = label;
+      const v = document.createElement('strong');
+      v.className = 'adaptive-metric-val t-num';
+      v.textContent = value;
+      const n = document.createElement('span');
+      n.className = 't-label';
+      n.textContent = note;
+      box.appendChild(l);
+      box.appendChild(v);
+      box.appendChild(n);
+      return box;
+    };
+
+    grid.appendChild(makeMetric('Estimated real burn', `${Utils.formatNum(res.estimatedTdee)} kcal`, 'Observed TDEE'));
+    grid.appendChild(makeMetric(
+      'Recommended target',
+      `${Utils.formatNum(res.recommendedCalories)} kcal`,
+      `${res.delta >= 0 ? '+' : ''}${res.delta} kcal vs current`
+    ));
+    grid.appendChild(makeMetric(
+      'Suggested macros',
+      `P ${res.macros.protein}g · C ${res.macros.carbs}g · F ${res.macros.fat}g`,
+      `Tailored for ${profile.goal || 'maintain'}`
+    ));
+
+    body.appendChild(grid);
+
+    if (Math.abs(res.delta) >= 20) {
+      const applyBtn = document.createElement('button');
+      applyBtn.type = 'button';
+      applyBtn.id = 'apply-adaptive-btn';
+      applyBtn.className = 'btn btn-primary btn-sm';
+      applyBtn.textContent = `Apply ${Utils.formatNum(res.recommendedCalories)} kcal target`;
+      applyBtn.addEventListener('click', () => {
+        const p = Store.getProfile();
+        if (!p) return;
+        p.tdee = res.recommendedCalories;
+        p.protein = res.macros.protein;
+        p.carbs = res.macros.carbs;
+        p.fat = res.macros.fat;
+        Store.saveProfile(p);
+        if (window.Dashboard) Dashboard.refresh();
+        this.refresh();
+        Utils.showToast(`Adaptive target applied: ${Utils.formatNum(res.recommendedCalories)} kcal`, 'success', 3000);
+      });
+      body.appendChild(applyBtn);
+    }
   },
 
   renderCalorieChart() {
