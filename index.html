@@ -1533,6 +1533,7 @@
           </button>
         </div>
 
+        <div class="modal-body">
         <div class="meal-type-selector">
           <button class="meal-type-btn active" data-meal="breakfast">
             <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
@@ -1799,7 +1800,17 @@
             </button>
           </div>
         </div>
+        </div>
       </div>
+    </div>
+
+    <div id="image-lightbox-modal" class="image-lightbox hidden" role="dialog" aria-modal="true" aria-label="Full size photo preview">
+      <button type="button" id="image-lightbox-close" class="image-lightbox-close" aria-label="Close photo preview">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <img id="image-lightbox-img" class="image-lightbox-img" alt="Full size meal photo" />
     </div>
 
     <nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation">

@@ -114,6 +114,7 @@ window.MealLogger = {
     document.getElementById('nlp-confirm-btn').addEventListener('click', () => this.confirmParsed('nlp'));
 
     this.initImageUpload();
+    this.initImageLightbox();
     document.getElementById('image-confirm-btn').addEventListener('click', () => this.confirmParsed('image'));
 
     this.initBarcodeScanner();
@@ -651,12 +652,41 @@ window.MealLogger = {
     document.getElementById('image-analyze-btn')?.addEventListener('click', () => this.processImage());
   },
 
+  initImageLightbox() {
+    const lightbox = document.getElementById('image-lightbox-modal');
+    const lbImg = document.getElementById('image-lightbox-img');
+    const closeBtn = document.getElementById('image-lightbox-close');
+    if (!lightbox || !lbImg) return;
+
+    const close = () => {
+      lightbox.classList.add('hidden');
+      lbImg.removeAttribute('src');
+    };
+
+    const openFrom = (imgEl) => {
+      if (!imgEl || !imgEl.src) return;
+      lbImg.src = imgEl.src;
+      lightbox.classList.remove('hidden');
+    };
+
+    document.getElementById('image-preview-img')?.addEventListener('click', (e) => openFrom(e.currentTarget));
+    document.getElementById('image-result-img')?.addEventListener('click', (e) => openFrom(e.currentTarget));
+    document.getElementById('recent-detail-img')?.addEventListener('click', (e) => openFrom(e.currentTarget));
+    closeBtn?.addEventListener('click', close);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !lightbox.classList.contains('hidden')) close();
+    });
+  },
+
   async showImagePreview(file) {
     this._selectedImageFile = file;
     try {
-      const compressed = await Utils.compressImage(file, 1024, 0.8);
+      const compressed = await Utils.compressImage(file, 1440, 0.88);
       this._compressedImage = compressed;
-      const thumb = await Utils.createThumbnailDataUrl(file, 320, 0.6);
+      const thumb = await Utils.createThumbnailDataUrl(file, 480, 0.78);
       this._selectedImageDataUrl = thumb || compressed.dataUrl;
 
       document.getElementById('image-preview-img').src = compressed.dataUrl;
@@ -690,9 +720,10 @@ window.MealLogger = {
         this.parsedItems = geminiResult;
         Store.incrementNlpCount();
 
-        if (this._selectedImageDataUrl && Utils.isValidImageUrl(this._selectedImageDataUrl)) {
+        const displayUrl = this._compressedImage?.dataUrl || this._selectedImageDataUrl;
+        if (displayUrl && Utils.isValidImageUrl(displayUrl)) {
           const resultPreview = document.getElementById('image-result-preview');
-          document.getElementById('image-result-img').src = this._selectedImageDataUrl;
+          document.getElementById('image-result-img').src = displayUrl;
           resultPreview.classList.remove('hidden');
         }
         Utils.showToast('Image analyzed by Gemini AI', 'success', 2000);
@@ -710,9 +741,10 @@ window.MealLogger = {
           if (textResult && textResult.length > 0) {
             this.parsedItems = textResult;
             Store.incrementNlpCount();
-            if (this._selectedImageDataUrl && Utils.isValidImageUrl(this._selectedImageDataUrl)) {
+            const fallbackUrl = this._compressedImage?.dataUrl || this._selectedImageDataUrl;
+            if (fallbackUrl && Utils.isValidImageUrl(fallbackUrl)) {
               const resultPreview = document.getElementById('image-result-preview');
-              document.getElementById('image-result-img').src = this._selectedImageDataUrl;
+              document.getElementById('image-result-img').src = fallbackUrl;
               resultPreview.classList.remove('hidden');
             }
             Utils.showToast('Analyzed from description', 'success', 2000);
