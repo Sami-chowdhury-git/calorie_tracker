@@ -9,9 +9,10 @@ const MAX_TURNS = 24;
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
 
 const DEFAULT_MODELS = [
+  'gemini-3-flash-preview',
+  'gemini-3.8-flash',
   'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-2.0-flash'
+  'gemini-2.5-flash-lite'
 ];
 
 const MODEL_NOT_FOUND_TTL_MS = 10 * 60 * 1000;
@@ -161,15 +162,17 @@ module.exports = async function handler(req, res) {
     for (let i = 0; i < keys.length; i++) {
       const hasMoreKeys = i < keys.length - 1;
 
+      const thinkingOverride = model === 'gemini-3-flash-preview'
+        ? { thinkingConfig: { thinkingLevel: 'minimal' } }
+        : (model.startsWith('gemini-2.5-') || model === 'gemini-3.8-flash')
+          ? { thinkingConfig: { thinkingBudget: 0 } }
+          : {};
+
       const modelBody = {
         ...sanitizedBody,
         generationConfig: {
           ...sanitizedBody.generationConfig,
-          // Disable hidden thinking tokens on Gemini 2.5 Flash models so structured food
-          // analysis and coach replies return in ~2-4s instead of 30-60s.
-          ...(model.startsWith('gemini-2.5-')
-            ? { thinkingConfig: { thinkingBudget: 0 } }
-            : {})
+          ...thinkingOverride
         }
       };
 
