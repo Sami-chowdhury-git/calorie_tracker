@@ -310,7 +310,7 @@
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', theme === 'dark' ? '#111111' : '#F3EEE3');
         const iosStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-        if (iosStatus) iosStatus.setAttribute('content', theme === 'dark' ? 'black-translucent' : 'default');
+        if (iosStatus) iosStatus.setAttribute('content', theme === 'dark' ? 'black' : 'default');
         this.updateThemeIcon(theme);
         if (this.currentView === 'analytics' && window.Analytics) {
           window.Analytics.refresh();
