@@ -129,17 +129,33 @@ window.Diary = {
         Utils.showToast('Please enter a food name', 'warning');
         return;
       }
+      const calories = parseFloat(document.getElementById('edit-food-calories').value) || 0;
+      const protein = parseFloat(document.getElementById('edit-food-protein').value) || 0;
+      const carbs = parseFloat(document.getElementById('edit-food-carbs').value) || 0;
+      const fat = parseFloat(document.getElementById('edit-food-fat').value) || 0;
+      const fiber = parseFloat(document.getElementById('edit-food-fiber').value) || 0;
+      const sugar = parseFloat(document.getElementById('edit-food-sugar').value) || 0;
+      const sodium = parseFloat(document.getElementById('edit-food-sodium').value) || 0;
+
+      if (calories < 0 || calories > 10000) { Utils.showToast('Calories must be between 0 and 10,000 kcal', 'warning'); return; }
+      if (protein < 0 || protein > 1000) { Utils.showToast('Protein must be between 0 and 1,000g', 'warning'); return; }
+      if (carbs < 0 || carbs > 1000) { Utils.showToast('Carbs must be between 0 and 1,000g', 'warning'); return; }
+      if (fat < 0 || fat > 1000) { Utils.showToast('Fat must be between 0 and 1,000g', 'warning'); return; }
+      if (fiber < 0 || fiber > 500) { Utils.showToast('Fiber must be between 0 and 500g', 'warning'); return; }
+      if (sugar < 0 || sugar > 1000) { Utils.showToast('Sugar must be between 0 and 1,000g', 'warning'); return; }
+      if (sodium < 0 || sodium > 50000) { Utils.showToast('Sodium must be between 0 and 50,000mg', 'warning'); return; }
+
       const updates = {
         name,
         mealType: document.getElementById('edit-food-meal').value,
         serving: document.getElementById('edit-food-serving').value.trim() || '1 serving',
-        calories: parseFloat(document.getElementById('edit-food-calories').value) || 0,
-        protein: parseFloat(document.getElementById('edit-food-protein').value) || 0,
-        carbs: parseFloat(document.getElementById('edit-food-carbs').value) || 0,
-        fat: parseFloat(document.getElementById('edit-food-fat').value) || 0,
-        fiber: parseFloat(document.getElementById('edit-food-fiber').value) || 0,
-        sugar: parseFloat(document.getElementById('edit-food-sugar').value) || 0,
-        sodium: parseFloat(document.getElementById('edit-food-sodium').value) || 0
+        calories: Math.round(calories),
+        protein: parseFloat(protein.toFixed(1)),
+        carbs: parseFloat(carbs.toFixed(1)),
+        fat: parseFloat(fat.toFixed(1)),
+        fiber: parseFloat(fiber.toFixed(1)),
+        sugar: parseFloat(sugar.toFixed(1)),
+        sodium: Math.round(sodium)
       };
       Store.updateDiaryItem(this._editingItemId, updates);
       close();

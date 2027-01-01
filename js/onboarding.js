@@ -153,16 +153,21 @@ window.Onboarding = {
       }
     }
     if (step === 2) {
+      const liveWeightUnit = document.getElementById('ob-weight-unit')?.value === 'lbs' ? 'lbs' : 'kg';
+      const liveHeightUnit = document.getElementById('ob-height-unit')?.value === 'ft' ? 'ft' : 'cm';
+      this.data.weightUnit = liveWeightUnit;
+      this.data.heightUnit = liveHeightUnit;
+
       const w = parseFloat(document.getElementById('ob-weight').value);
-      const isLbs = this.data.weightUnit === 'lbs';
+      const isLbs = liveWeightUnit === 'lbs';
       const minW = isLbs ? 44 : 20;
       const maxW = isLbs ? 660 : 300;
       if (isNaN(w) || w < minW || w > maxW) {
-        Utils.showToast(`Please enter a valid weight (${minW}–${maxW} ${this.data.weightUnit})`, 'warning'); return false;
+        Utils.showToast(`Please enter a valid weight (${minW}–${maxW} ${liveWeightUnit})`, 'warning'); return false;
       }
 
       const h = parseFloat(document.getElementById('ob-height').value);
-      if (this.data.heightUnit === 'ft') {
+      if (liveHeightUnit === 'ft') {
         const ft = h;
         const inches = parseFloat(document.getElementById('ob-height-inches').value) || 0;
         if (isNaN(ft) || ft < 1 || ft > 7) {

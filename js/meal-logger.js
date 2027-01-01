@@ -306,7 +306,7 @@ window.MealLogger = {
     const weight = parseFloat(weightEl.value);
 
     if (!name) { Utils.showToast('Please enter an ingredient name', 'warning'); return; }
-    if (!weight || weight <= 0) { Utils.showToast('Please enter a valid weight in grams', 'warning'); return; }
+    if (!weight || weight < 1 || weight > 5000) { Utils.showToast('Please enter a valid weight (1–5,000g)', 'warning'); return; }
 
     btnEl.disabled = true;
     btnEl.textContent = '...';
@@ -544,6 +544,8 @@ window.MealLogger = {
 
       const weightInput = document.createElement('input');
       weightInput.type = 'number';
+      weightInput.min = '1';
+      weightInput.max = '5000';
       weightInput.id = `add-ing-weight-${i}`;
       weightInput.placeholder = 'Weight (g)';
       weightInput.className = 'input-field';

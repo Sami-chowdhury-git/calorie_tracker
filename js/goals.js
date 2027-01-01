@@ -18,10 +18,15 @@ window.Goals = (() => {
       if (age && profile.age) age.value = profile.age;
       if (gender && profile.gender) gender.value = profile.gender;
       if (weightUnit) weightUnit.value = profile.weightUnit === 'lbs' ? 'lbs' : 'kg';
-      if (weight && profile.weight) {
-        weight.value = profile.weightUnit === 'lbs'
-          ? window.Nutrition.kgToLbs(profile.weightKg || window.Nutrition.resolveWeightKg(profile))
-          : (profile.weightKg || profile.weight);
+      if (weight) {
+        const isLbs = profile.weightUnit === 'lbs';
+        weight.min = isLbs ? '44' : '20';
+        weight.max = isLbs ? '660' : '300';
+        if (profile.weight) {
+          weight.value = isLbs
+            ? window.Nutrition.kgToLbs(profile.weightKg || window.Nutrition.resolveWeightKg(profile))
+            : (profile.weightKg || profile.weight);
+        }
       }
       if (heightUnit && profile.heightUnit) {
         heightUnit.value = profile.heightUnit;
@@ -55,9 +60,15 @@ window.Goals = (() => {
       });
       document.getElementById('goal-weight-unit')?.addEventListener('change', (e) => {
         const wEl = document.getElementById('goal-weight');
+        const isLbs = e.target.value === 'lbs';
+        if (wEl) {
+          wEl.min = isLbs ? '44' : '20';
+          wEl.max = isLbs ? '660' : '300';
+          wEl.placeholder = isLbs ? '154' : '70';
+        }
         const val = parseFloat(wEl?.value);
         if (wEl && Number.isFinite(val) && val > 0 && window.Nutrition) {
-          wEl.value = e.target.value === 'lbs'
+          wEl.value = isLbs
             ? window.Nutrition.kgToLbs(val)
             : window.Nutrition.lbsToKg(val);
         }

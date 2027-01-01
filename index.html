@@ -462,7 +462,7 @@
           <div class="input-group">
             <label for="ob-weight">Weight</label>
             <div class="input-with-unit">
-              <input type="number" id="ob-weight" class="input-field" placeholder="70" min="30" max="300" step="0.1" />
+              <input type="number" id="ob-weight" class="input-field" placeholder="70" min="20" max="300" step="0.1" />
               <select id="ob-weight-unit" class="unit-select" aria-label="Weight unit">
                 <option value="kg">kg</option>
                 <option value="lbs">lbs</option>
@@ -1265,33 +1265,33 @@
                 <div class="manual-macros-grid">
                   <div class="input-group">
                     <label for="edit-food-calories">Calories (kcal)</label>
-                    <input type="number" id="edit-food-calories" class="input-field" min="0" />
+                    <input type="number" id="edit-food-calories" class="input-field" min="0" max="10000" />
                   </div>
                   <div class="input-group">
                     <label for="edit-food-protein">Protein (g)</label>
-                    <input type="number" id="edit-food-protein" class="input-field" min="0" step="0.1" />
+                    <input type="number" id="edit-food-protein" class="input-field" min="0" max="1000" step="0.1" />
                   </div>
                   <div class="input-group">
                     <label for="edit-food-carbs">Carbs (g)</label>
-                    <input type="number" id="edit-food-carbs" class="input-field" min="0" step="0.1" />
+                    <input type="number" id="edit-food-carbs" class="input-field" min="0" max="1000" step="0.1" />
                   </div>
                   <div class="input-group">
                     <label for="edit-food-fat">Fat (g)</label>
-                    <input type="number" id="edit-food-fat" class="input-field" min="0" step="0.1" />
+                    <input type="number" id="edit-food-fat" class="input-field" min="0" max="1000" step="0.1" />
                   </div>
                 </div>
                 <div class="manual-macros-grid manual-micros-grid">
                   <div class="input-group">
                     <label for="edit-food-fiber">Fiber (g)</label>
-                    <input type="number" id="edit-food-fiber" class="input-field" min="0" step="0.1" />
+                    <input type="number" id="edit-food-fiber" class="input-field" min="0" max="500" step="0.1" />
                   </div>
                   <div class="input-group">
                     <label for="edit-food-sugar">Sugar (g)</label>
-                    <input type="number" id="edit-food-sugar" class="input-field" min="0" step="0.1" />
+                    <input type="number" id="edit-food-sugar" class="input-field" min="0" max="1000" step="0.1" />
                   </div>
                   <div class="input-group">
                     <label for="edit-food-sodium">Sodium (mg)</label>
-                    <input type="number" id="edit-food-sodium" class="input-field" min="0" />
+                    <input type="number" id="edit-food-sodium" class="input-field" min="0" max="50000" />
                   </div>
                 </div>
                 <div class="confirm-actions">
@@ -1420,7 +1420,7 @@
               </div>
               <div class="weight-log-form">
                 <div class="input-group input-inline">
-                  <input type="number" id="weight-input" class="input-field" placeholder="Enter weight (kg)" aria-label="Body weight" step="0.1" min="20" max="660" />
+                  <input type="number" id="weight-input" class="input-field" placeholder="Enter weight (kg)" aria-label="Body weight" step="0.1" min="20" max="300" />
                   <button id="weight-log-btn" class="btn btn-primary btn-sm">Log weight</button>
                 </div>
               </div>
@@ -1466,7 +1466,7 @@
                 <div class="input-group">
                   <label for="goal-weight">Weight</label>
                   <div class="input-with-unit">
-                    <input type="number" id="goal-weight" class="input-field" placeholder="70" min="20" max="660" step="0.1" />
+                    <input type="number" id="goal-weight" class="input-field" placeholder="70" min="20" max="300" step="0.1" />
                     <select id="goal-weight-unit" class="unit-select" aria-label="Goal weight unit">
                       <option value="kg">kg</option>
                       <option value="lbs">lbs</option>
@@ -1899,33 +1899,33 @@
             <div class="manual-macros-grid">
               <div class="input-group">
                 <label for="manual-calories">Calories</label>
-                <input type="number" id="manual-calories" class="input-field" placeholder="0" min="0" />
+                <input type="number" id="manual-calories" class="input-field" placeholder="0" min="0" max="10000" />
               </div>
               <div class="input-group">
                 <label for="manual-protein">Protein (g)</label>
-                <input type="number" id="manual-protein" class="input-field" placeholder="0" min="0" step="0.1" />
+                <input type="number" id="manual-protein" class="input-field" placeholder="0" min="0" max="1000" step="0.1" />
               </div>
               <div class="input-group">
                 <label for="manual-carbs">Carbs (g)</label>
-                <input type="number" id="manual-carbs" class="input-field" placeholder="0" min="0" step="0.1" />
+                <input type="number" id="manual-carbs" class="input-field" placeholder="0" min="0" max="1000" step="0.1" />
               </div>
               <div class="input-group">
                 <label for="manual-fat">Fat (g)</label>
-                <input type="number" id="manual-fat" class="input-field" placeholder="0" min="0" step="0.1" />
+                <input type="number" id="manual-fat" class="input-field" placeholder="0" min="0" max="1000" step="0.1" />
               </div>
             </div>
             <div class="manual-macros-grid manual-micros-grid">
               <div class="input-group">
                 <label for="manual-fiber">Fiber (g)</label>
-                <input type="number" id="manual-fiber" class="input-field" placeholder="0" min="0" step="0.1" />
+                <input type="number" id="manual-fiber" class="input-field" placeholder="0" min="0" max="500" step="0.1" />
               </div>
               <div class="input-group">
                 <label for="manual-sugar">Sugar (g)</label>
-                <input type="number" id="manual-sugar" class="input-field" placeholder="0" min="0" step="0.1" />
+                <input type="number" id="manual-sugar" class="input-field" placeholder="0" min="0" max="1000" step="0.1" />
               </div>
               <div class="input-group">
                 <label for="manual-sodium">Sodium (mg)</label>
-                <input type="number" id="manual-sodium" class="input-field" placeholder="0" min="0" />
+                <input type="number" id="manual-sodium" class="input-field" placeholder="0" min="0" max="50000" />
               </div>
             </div>
             <div class="input-group">

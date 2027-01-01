@@ -299,6 +299,26 @@
           }
         }
       });
+      document.addEventListener('change', (e) => {
+        const el = e.target;
+        if (!el || el.tagName !== 'INPUT' || el.type !== 'number' || el.value === '') return;
+        const val = parseFloat(el.value);
+        if (!Number.isFinite(val)) {
+          el.value = '';
+          return;
+        }
+        const hasMin = el.min !== '' && Number.isFinite(parseFloat(el.min));
+        const hasMax = el.max !== '' && Number.isFinite(parseFloat(el.max));
+        const min = hasMin ? parseFloat(el.min) : -Infinity;
+        const max = hasMax ? parseFloat(el.max) : Infinity;
+        if (val < min) {
+          el.value = String(min);
+          Utils.showToast(`Value adjusted to minimum allowed (${min})`, 'warning', 2500);
+        } else if (val > max) {
+          el.value = String(max);
+          Utils.showToast(`Value adjusted to maximum allowed (${max})`, 'warning', 2500);
+        }
+      });
     },
 
     initTheme() {

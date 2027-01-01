@@ -48,12 +48,27 @@ window.Dashboard = {
 
     document.getElementById('custom-macros-save-btn')?.addEventListener('click', () => {
       const calories = parseInt(document.getElementById('custom-calories').value, 10);
-      const protein = parseInt(document.getElementById('custom-protein').value, 10);
-      const carbs = parseInt(document.getElementById('custom-carbs').value, 10);
-      const fat = parseInt(document.getElementById('custom-fat').value, 10);
+      const proteinRaw = document.getElementById('custom-protein').value.trim();
+      const carbsRaw = document.getElementById('custom-carbs').value.trim();
+      const fatRaw = document.getElementById('custom-fat').value.trim();
+      const protein = proteinRaw === '' ? null : parseInt(proteinRaw, 10);
+      const carbs = carbsRaw === '' ? null : parseInt(carbsRaw, 10);
+      const fat = fatRaw === '' ? null : parseInt(fatRaw, 10);
 
-      if (!calories || calories < 800) {
-        Utils.showToast('Please enter valid calories (min 800)', 'warning');
+      if (isNaN(calories) || calories < 800 || calories > 8000) {
+        Utils.showToast('Calories must be between 800 and 8,000 kcal', 'warning');
+        return;
+      }
+      if (protein !== null && (isNaN(protein) || protein < 0 || protein > 500)) {
+        Utils.showToast('Protein target must be between 0 and 500g', 'warning');
+        return;
+      }
+      if (carbs !== null && (isNaN(carbs) || carbs < 0 || carbs > 800)) {
+        Utils.showToast('Carbs target must be between 0 and 800g', 'warning');
+        return;
+      }
+      if (fat !== null && (isNaN(fat) || fat < 0 || fat > 300)) {
+        Utils.showToast('Fat target must be between 0 and 300g', 'warning');
         return;
       }
 
@@ -61,9 +76,9 @@ window.Dashboard = {
       if (!profile) return;
 
       profile.tdee = calories;
-      if (protein > 0) profile.protein = protein;
-      if (carbs > 0) profile.carbs = carbs;
-      if (fat > 0) profile.fat = fat;
+      if (protein !== null && protein > 0) profile.protein = protein;
+      if (carbs !== null && carbs > 0) profile.carbs = carbs;
+      if (fat !== null && fat > 0) profile.fat = fat;
 
       Store.saveProfile(profile);
       document.getElementById('custom-macros-form').classList.add('hidden');
